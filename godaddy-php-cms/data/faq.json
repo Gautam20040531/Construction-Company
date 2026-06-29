@@ -1,0 +1,19 @@
+{
+    "page_title": "FAQ - BuildCorp Construction",
+    "hero_title": "Frequently Asked Questions",
+    "hero_subtitle": "Find answers to common questions about our construction process and policies.",
+    "faqs": [
+        {
+            "question": "How long does a typical commercial build take?",
+            "answer": "The timeline depends on the project's scale, zoning requirements, and material availability. A standard 10,000 sq ft office building typically takes 6 to 9 months from groundbreaking to completion."
+        },
+        {
+            "question": "Do you handle the permitting process?",
+            "answer": "Yes, our team handles all necessary local and state permits required for construction and land development."
+        },
+        {
+            "question": "Are you licensed and insured?",
+            "answer": "Absolutely. BuildCorp is fully licensed, bonded, and insured in all states where we operate. We provide proof of insurance upon request."
+        }
+    ]
+}

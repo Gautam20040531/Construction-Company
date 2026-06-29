@@ -1,0 +1,37 @@
+{
+    "page_title": "Portfolio - BuildCorp Construction",
+    "hero_title": "Our Featured Projects",
+    "hero_subtitle": "Explore our legacy of successful constructions and developments.",
+    "projects": [
+        {
+            "title": "Skyline Office Tower",
+            "category": "Commercial Construction",
+            "image": "https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            "title": "Oakridge Residential",
+            "category": "Land Development",
+            "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            "title": "Downtown Metro Hub",
+            "category": "Project Management",
+            "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            "title": "Riverside Plaza",
+            "category": "Design-Build",
+            "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            "title": "Vertex Logistics Center",
+            "category": "Industrial Construction",
+            "image": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        },
+        {
+            "title": "Eco-Friendly Estates",
+            "category": "Residential Development",
+            "image": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+        }
+    ]
+}
