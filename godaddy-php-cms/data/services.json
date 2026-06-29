@@ -1,0 +1,31 @@
+{
+    "page_title": "Our Services - BuildCorp Construction",
+    "hero_title": "Comprehensive Solutions",
+    "hero_subtitle": "From concept to completion, we deliver excellence across all phases of development.",
+    "services": [
+        {
+            "id": "construction",
+            "title": "Commercial Construction",
+            "description": "State-of-the-art office buildings and retail spaces built to your exact specifications. We manage everything from foundation to finishes.",
+            "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\" ry=\"2\"></rect><path d=\"M9 22v-4h6v4\"></path><path d=\"M8 6h.01\"></path><path d=\"M16 6h.01\"></path><path d=\"M12 6h.01\"></path><path d=\"M12 10h.01\"></path><path d=\"M12 14h.01\"></path><path d=\"M16 10h.01\"></path><path d=\"M16 14h.01\"></path><path d=\"M8 10h.01\"></path><path d=\"M8 14h.01\"></path></svg>"
+        },
+        {
+            "id": "land_development",
+            "title": "Land Development",
+            "description": "Transforming raw land into thriving residential and commercial communities. We handle zoning, clearing, grading, and infrastructure.",
+            "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L2 7l10 5 10-5-10-5z\"></path><path d=\"M2 17l10 5 10-5\"></path><path d=\"M2 12l10 5 10-5\"></path></svg>"
+        },
+        {
+            "id": "project_management",
+            "title": "Project Management",
+            "description": "End-to-end management ensuring your project is delivered on time and within budget. We act as your liaison to architects and subcontractors.",
+            "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"></path></svg>"
+        },
+        {
+            "id": "design_build",
+            "title": "Design-Build",
+            "description": "A seamless process where design and construction services are contracted by a single entity, minimizing your risk and streamlining the schedule.",
+            "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9\"></path><path d=\"M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z\"></path></svg>"
+        }
+    ]
+}
