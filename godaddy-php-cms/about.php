@@ -1,5 +1,7 @@
 <?php 
-$page_title = "About Us - BuildCorp Construction";
+$page_title = "About Us | BuildCorp Construction";
+$page_desc = "Learn about BuildCorp Construction's 20-year legacy of excellence, our core values, and our expert engineering team building sustainable communities.";
+$page_keywords = "buildcorp team, construction history, builder core values, about construction company";
 require_once 'includes/header.php'; 
 $data = get_page_data('about');
 ?>
@@ -22,7 +24,7 @@ $data = get_page_data('about');
             </div>
             <div>
                 <?php if(!empty($data['history_image'])): ?>
-                    <img src="<?= htmlspecialchars($data['history_image']) ?>" alt="History" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <img src="<?= htmlspecialchars($data['history_image']) ?>" alt="BuildCorp Construction History and Corporate Legacy" loading="lazy" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                 <?php endif; ?>
             </div>
         </div>

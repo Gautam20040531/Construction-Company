@@ -1,154 +1,1535 @@
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { FaBuilding, FaBars, FaTimes } from 'react-icons/fa';
-import { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { 
+  FaBuilding, FaBars, FaTimes, FaGlobe, FaHardHat, 
+  FaClipboardList, FaDraftingCompass, FaTractor, FaPaintRoller,
+  FaPhone, FaEnvelope, FaMapMarkerAlt, FaAward, FaUsers, FaCheckCircle,
+  FaShieldAlt, FaDollarSign, FaWrench, FaLeaf, FaClock, FaCheckDouble, FaBriefcase
+} from 'react-icons/fa';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-// Pages (Inline for now to quickly stand up the site structure)
-const Home = () => (
-  <div>
-    <section className="hero" style={{
-      background: 'linear-gradient(rgba(11, 26, 48, 0.8), rgba(11, 26, 48, 0.8)), url("https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80") center/cover',
-      color: 'white',
-      padding: '120px 0',
-      textAlign: 'center'
-    }}>
-      <div className="container animate-fade-in">
-        <h1 style={{ color: 'white', fontSize: '3rem', marginBottom: '1.5rem' }}>Building the Future, Restoring the Past</h1>
-        <p style={{ fontSize: '1.2rem', marginBottom: '2rem', maxWidth: '800px', margin: '0 auto 2rem' }}>
-          Premier construction and land development services delivering excellence, innovation, and sustainability to every project.
-        </p>
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-          <Link to="/projects" className="btn btn-primary">Our Projects</Link>
-          <Link to="/contact" className="btn btn-secondary" style={{ borderColor: 'white', color: 'white' }}>Contact Us</Link>
-        </div>
-      </div>
-    </section>
+// Register GSAP ScrollTrigger
+gsap.registerPlugin(ScrollTrigger);
 
-    <section className="section-padding container">
-      <div className="text-center mb-4">
-        <h2>Our Core Services</h2>
-        <p className="text-light" style={{ marginTop: '1rem' }}>Comprehensive solutions for all your construction and development needs.</p>
-      </div>
-      <div className="grid grid-3">
-        {[
-          { title: 'Commercial Construction', desc: 'State-of-the-art office buildings and retail spaces built to your exact specifications.' },
-          { title: 'Land Development', desc: 'Transforming raw land into thriving residential and commercial communities.' },
-          { title: 'Project Management', desc: 'End-to-end management ensuring your project is delivered on time and within budget.' }
-        ].map((service, i) => (
-          <div key={i} style={{ padding: '2rem', backgroundColor: 'var(--bg-white)', borderRadius: '8px', boxShadow: 'var(--shadow-sm)', transition: 'var(--transition)' }} className="service-card">
-            <h3 className="mb-2">{service.title}</h3>
-            <p className="text-light">{service.desc}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  </div>
+// Global Page Animation Variants
+const pageVariants = {
+  initial: { opacity: 0, y: 20 },
+  animate: { 
+    opacity: 1, 
+    y: 0, 
+    transition: { duration: 0.6, ease: [0.25, 1, 0.5, 1] } 
+  },
+  exit: { 
+    opacity: 0, 
+    y: -20, 
+    transition: { duration: 0.4, ease: [0.25, 1, 0.5, 1] } 
+  }
+};
+
+const PageWrapper = ({ children }) => (
+  <motion.div
+    variants={pageVariants}
+    initial="initial"
+    animate="animate"
+    exit="exit"
+    style={{ width: '100%' }}
+  >
+    {children}
+  </motion.div>
 );
 
-const About = () => (
-  <div className="container section-padding animate-fade-in">
-    <h1 className="mb-3 text-center">About Us</h1>
-    <div className="grid grid-2" style={{ alignItems: 'center' }}>
-      <div>
-        <h2 className="mb-2">A Legacy of Excellence</h2>
-        <p className="mb-2">With over 20 years of experience in the construction and land development industry, we have built a reputation for delivering high-quality projects that stand the test of time.</p>
-        <p>Our team of dedicated professionals works closely with clients, architects, and city planners to bring visions to life.</p>
-      </div>
-      <div>
-        <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Construction Site" style={{ width: '100%', borderRadius: '8px', boxShadow: 'var(--shadow-md)' }} />
-      </div>
-    </div>
-  </div>
-);
+// Animated Counter Component using GSAP
+const AnimatedCounter = ({ endValue, duration = 1.5, suffix = "" }) => {
+  const elementRef = useRef(null);
 
-const Services = () => (
-  <div className="container section-padding animate-fade-in">
-    <h1 className="mb-3 text-center">Our Services</h1>
-    <p className="text-center mb-4">We offer a full spectrum of construction and development services.</p>
-    <div className="grid grid-2">
-       {[
-          { title: 'General Contracting', desc: 'Expert oversight of your construction project from groundbreaking to ribbon-cutting.' },
-          { title: 'Design-Build', desc: 'A seamless process where design and construction services are contracted by a single entity.' },
-          { title: 'Site Preparation', desc: 'Clearing, excavation, and grading to prepare your land for successful development.' },
-          { title: 'Custom Renovations', desc: 'Breathing new life into existing structures with modern upgrades and expansions.' }
-        ].map((service, i) => (
-          <div key={i} style={{ padding: '2rem', backgroundColor: 'var(--bg-white)', borderLeft: '4px solid var(--secondary-color)', boxShadow: 'var(--shadow-sm)' }}>
-            <h3 className="mb-2">{service.title}</h3>
-            <p className="text-light">{service.desc}</p>
-          </div>
-        ))}
-    </div>
-  </div>
-);
+  useEffect(() => {
+    const el = elementRef.current;
+    if (!el) return;
 
-const Projects = () => (
-  <div className="container section-padding animate-fade-in">
-    <h1 className="mb-3 text-center">Featured Projects</h1>
-    <div className="grid grid-3">
-       {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} style={{ borderRadius: '8px', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
-            <img src={`https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80`} alt={`Project ${i}`} style={{ width: '100%', height: '250px', objectFit: 'cover' }} />
-            <div style={{ padding: '1.5rem', backgroundColor: 'var(--bg-white)' }}>
-              <h3 className="mb-1">Project Title {i}</h3>
-              <p className="text-light">Commercial / 2023</p>
+    const obj = { value: 0 };
+    const tween = gsap.to(obj, {
+      value: endValue,
+      duration: duration,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: el,
+        start: "top 90%",
+        toggleActions: "play none none none"
+      },
+      onUpdate: () => {
+        el.innerText = Math.floor(obj.value) + suffix;
+      }
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [endValue, duration, suffix]);
+
+  return <span ref={elementRef} style={{ fontWeight: '800', fontSize: '2.5rem', color: 'var(--primary-accent)' }}>0{suffix}</span>;
+};
+
+// ----------------------------------------------------
+// Home Page Component
+// ----------------------------------------------------
+const Home = () => {
+  const canvasRef = useRef(null);
+  const heroRef = useRef(null);
+  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animationFrameId;
+
+    const resizeCanvas = () => {
+      const rect = heroRef.current ? heroRef.current.getBoundingClientRect() : { width: window.innerWidth, height: 600 };
+      canvas.width = rect.width * (window.devicePixelRatio || 1);
+      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Dynamic structures drawing progress
+    let drawProgress = 0;
+    
+    // Draw loop
+    const draw = () => {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Draw Blueprint grid paper details
+      const gridSpacing = 60;
+      ctx.lineWidth = 1;
+      
+      // Grid lines (increased visibility)
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+      ctx.beginPath();
+      for (let x = 0; x < w; x += gridSpacing) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = 0; y < h; y += gridSpacing) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      // Grid intersection dots
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      for (let x = 0; x < w; x += gridSpacing) {
+        for (let y = 0; y < h; y += gridSpacing) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 1b. Draw Top-Left Engineering Compass dial
+      const compassTime = Date.now() * 0.0003;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(60, 60, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // compass needle pointing north (with slow dynamic variation)
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)';
+      ctx.beginPath();
+      ctx.moveTo(60, 60);
+      ctx.lineTo(60 + Math.cos(compassTime) * 16, 60 + Math.sin(compassTime) * 16);
+      ctx.stroke();
+      
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+      ctx.font = '9px monospace';
+      ctx.fillText('N', 58, 32);
+      ctx.fillText('SCALE 1:200', 30, 96);
+
+      // Increment progress for drawing blueprints
+      drawProgress += 0.0015;
+      if (drawProgress > 1.2) drawProgress = -0.2; // loop with delay
+
+      const activeProgress = Math.max(0, Math.min(1, drawProgress));
+
+      // 2. Draw animated structural steel frame (truss) on the left side
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)'; // Gold tint (higher visibility)
+      ctx.lineWidth = 1.5;
+      
+      const baseX1 = 80;
+      const baseX2 = 380;
+      const baseY = h - 40;
+      const topY = h - 260;
+
+      // Draw columns and beam
+      ctx.beginPath();
+      // Left Column
+      ctx.moveTo(baseX1, baseY);
+      ctx.lineTo(baseX1, baseY - (baseY - topY) * activeProgress);
+      // Right Column
+      ctx.moveTo(baseX2, baseY);
+      ctx.lineTo(baseX2, baseY - (baseY - topY) * activeProgress);
+      ctx.stroke();
+
+      if (activeProgress > 0.5) {
+        const topProgress = (activeProgress - 0.5) * 2;
+        ctx.beginPath();
+        // Top Main Beam
+        ctx.moveTo(baseX1, topY);
+        ctx.lineTo(baseX1 + (baseX2 - baseX1) * topProgress, topY);
+        // Middle Beam
+        ctx.moveTo(baseX1, topY + 80);
+        ctx.lineTo(baseX1 + (baseX2 - baseX1) * topProgress, topY + 80);
+        ctx.stroke();
+
+        // Truss diagonal braces
+        if (topProgress > 0.5) {
+          const diagProgress = (topProgress - 0.5) * 2;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'; // High visibility dark slate
+          ctx.beginPath();
+          // Diagonal 1
+          ctx.moveTo(baseX1, topY + 80);
+          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 0.3 * diagProgress, topY);
+          // Diagonal 2
+          ctx.moveTo(baseX1 + (baseX2 - baseX1) * 0.3, topY);
+          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 0.6 * diagProgress, topY + 80);
+          // Diagonal 3
+          ctx.moveTo(baseX1 + (baseX2 - baseX1) * 0.6, topY + 80);
+          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 1.0 * diagProgress, topY);
+          ctx.stroke();
+
+          // Dimension indicators (text labels)
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+          ctx.font = '10px monospace';
+          ctx.fillText(`SPAN = ${(30 * diagProgress).toFixed(1)}m`, (baseX1 + baseX2) / 2 - 30, topY - 10);
+          ctx.fillText(`H = ${(12 * activeProgress).toFixed(1)}m`, baseX1 - 45, (baseY + topY) / 2);
+        }
+      }
+
+      // 3. Draw a slowly panning crane structure on the right side
+      const craneX = w - 200;
+      const craneY = h - 40;
+      const craneHeight = 280;
+      const time = Date.now() * 0.0002;
+      const rotateAngle = Math.sin(time) * 0.12 - 0.06; // slowly sweeps
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)'; // Higher visibility mast
+      ctx.lineWidth = 1.5;
+
+      // Crane Tower Mast
+      ctx.beginPath();
+      ctx.moveTo(craneX - 10, craneY);
+      ctx.lineTo(craneX - 10, craneY - craneHeight);
+      ctx.moveTo(craneX + 10, craneY);
+      ctx.lineTo(craneX + 10, craneY - craneHeight);
+      
+      // Mast Cross-braces
+      for (let yOffset = 0; yOffset < craneHeight; yOffset += 40) {
+        ctx.moveTo(craneX - 10, craneY - yOffset);
+        ctx.lineTo(craneX + 10, craneY - yOffset - 40);
+        ctx.moveTo(craneX + 10, craneY - yOffset);
+        ctx.lineTo(craneX - 10, craneY - yOffset - 40);
+      }
+      ctx.stroke();
+
+      // Crane Jib (Boom) rotating
+      ctx.save();
+      ctx.translate(craneX, craneY - craneHeight);
+      ctx.rotate(rotateAngle);
+
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)'; // Higher visibility Gold boom
+      ctx.beginPath();
+      // Main boom (left side counterweight jib)
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-70, 0);
+      ctx.lineTo(-70, -12);
+      ctx.closePath();
+      // Main boom (right side hoisting jib)
+      ctx.moveTo(0, 0);
+      ctx.lineTo(200, 0);
+      ctx.lineTo(0, -20); // Cabin tower peak
+      ctx.lineTo(-70, 0);
+      ctx.stroke();
+
+      // Tie ropes from peak to jib ends
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.3)'; // Higher visibility ropes
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(170, 0);
+      ctx.moveTo(0, -20);
+      ctx.lineTo(-60, 0);
+      ctx.stroke();
+
+      // Trolley & Hook Cable
+      const trolleyX = 120 + Math.sin(time * 2) * 20; // trolley shifts
+      ctx.beginPath();
+      ctx.rect(trolleyX - 4, -2, 8, 4);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+      ctx.fill();
+      
+      ctx.beginPath();
+      ctx.moveTo(trolleyX, 0);
+      ctx.lineTo(trolleyX, 100 + Math.cos(time) * 10); // cable lifts up/down
+      ctx.stroke();
+
+      // Dimension indicator label on crane boom
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+      ctx.font = '9px monospace';
+      ctx.fillText(`R_MAX = 45m`, 70, -10);
+      ctx.fillText(`θ = ${(rotateAngle * (180 / Math.PI)).toFixed(1)}°`, -45, -15);
+
+      ctx.restore();
+
+      // 3b. Draw Top-Right Skyscraper Frame Skeleton
+      const skysX = w - 400;
+      const skysYBase = 260;
+      const skysHeight = 220;
+      
+      // Draw foundation baseline
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(skysX - 20, skysYBase);
+      ctx.lineTo(skysX + 170, skysYBase);
+      ctx.stroke();
+
+      // Vertical Columns
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      const cols = [skysX, skysX + 50, skysX + 100, skysX + 150];
+      cols.forEach(col => {
+        ctx.moveTo(col, skysYBase);
+        ctx.lineTo(col, skysYBase - skysHeight * activeProgress);
+      });
+      ctx.stroke();
+
+      // Floors drawing sequentially
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)'; // Amber/Gold floors (high visibility)
+      const numFloors = 5;
+      const floorSpacing = skysHeight / numFloors;
+      ctx.beginPath();
+      for (let f = 1; f <= numFloors; f++) {
+        const floorY = skysYBase - f * floorSpacing;
+        const floorTrigger = f / numFloors;
+        if (activeProgress >= floorTrigger) {
+          // Draw horizontal concrete floors
+          ctx.moveTo(skysX, floorY);
+          ctx.lineTo(skysX + 150, floorY);
+          
+          // Draw diagonal wind bracings
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+          if (f % 2 === 1) {
+            ctx.moveTo(skysX, floorY + floorSpacing);
+            ctx.lineTo(skysX + 50, floorY);
+            ctx.moveTo(skysX + 100, floorY + floorSpacing);
+            ctx.lineTo(skysX + 150, floorY);
+          } else {
+            ctx.moveTo(skysX + 50, floorY + floorSpacing);
+            ctx.lineTo(skysX, floorY);
+            ctx.moveTo(skysX + 150, floorY + floorSpacing);
+            ctx.lineTo(skysX + 100, floorY);
+          }
+        }
+      }
+      ctx.stroke();
+
+      // Rooftop drafting details (Tiny roof crane & measurements)
+      if (activeProgress > 0.9) {
+        const roofCraneX = skysX + 100;
+        const roofCraneY = skysYBase - skysHeight;
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+        ctx.beginPath();
+        // tiny mast
+        ctx.moveTo(roofCraneX, roofCraneY);
+        ctx.lineTo(roofCraneX, roofCraneY - 25);
+        // tiny jib
+        ctx.moveTo(roofCraneX - 15, roofCraneY - 25);
+        ctx.lineTo(roofCraneX + 35, roofCraneY - 25);
+        // tiny hook line
+        ctx.moveTo(roofCraneX + 25, roofCraneY - 25);
+        ctx.lineTo(roofCraneX + 25, roofCraneY - 5);
+        ctx.stroke();
+      }
+
+      // Skyscraper labels and dimension ticks
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+      ctx.font = '9px monospace';
+      ctx.fillText(`EL. +${(60 * activeProgress).toFixed(1)}m`, skysX + 160, skysYBase - skysHeight * activeProgress + 4);
+      ctx.fillText(`TYP. BAY = 5.0m`, skysX + 10, skysYBase + 12);
+      ctx.fillText(`SYS: STEEL FRAMING`, skysX + 10, skysYBase + 22);
+
+      // 4. Interactive Drafting scope reticle
+      if (mousePos.x > 0 && mousePos.y > 0 && mousePos.x < w && mousePos.y < h) {
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)';
+        ctx.lineWidth = 1;
+
+        // Dotted grid extension lines
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mousePos.x, 0);
+        ctx.lineTo(mousePos.x, h);
+        ctx.moveTo(0, mousePos.y);
+        ctx.lineTo(w, mousePos.y);
+        ctx.stroke();
+        ctx.setLineDash([]); // Reset
+
+        // Concentric Drafting Circles
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 32, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crosshairs ticks
+        ctx.beginPath();
+        ctx.moveTo(mousePos.x - 40, mousePos.y);
+        ctx.lineTo(mousePos.x - 6, mousePos.y);
+        ctx.moveTo(mousePos.x + 6, mousePos.y);
+        ctx.lineTo(mousePos.x + 40, mousePos.y);
+        ctx.moveTo(mousePos.x, mousePos.y - 40);
+        ctx.lineTo(mousePos.x, mousePos.y - 6);
+        ctx.moveTo(mousePos.x, mousePos.y + 6);
+        ctx.lineTo(mousePos.x, mousePos.y + 40);
+        ctx.stroke();
+
+        // Label details next to cursor
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.95)';
+        ctx.font = '10px monospace';
+        ctx.fillText(`X:${mousePos.x.toFixed(0)} Y:${mousePos.y.toFixed(0)}`, mousePos.x + 12, mousePos.y - 12);
+        ctx.fillText(`GRID: BC-${Math.floor(mousePos.x/gridSpacing)}-${Math.floor(mousePos.y/gridSpacing)}`, mousePos.x + 12, mousePos.y + 20);
+      }
+
+      animationFrameId = requestAnimationFrame(draw);
+    };
+
+    draw();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('resize', resizeCanvas);
+    };
+  }, [mousePos]);
+
+  const handleMouseMove = (e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    setMousePos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setMousePos({ x: -1000, y: -1000 });
+  };
+
+  return (
+    <PageWrapper>
+      <title>BuildCorp | Premier Commercial Construction & Land Development</title>
+      <meta name="description" content="BuildCorp Construction offers premier commercial building, project management, and land development services with a legacy of excellence for over 20 years." />
+      <meta name="keywords" content="construction company, commercial builder, land development, project management, general contractor" />
+
+      {/* Local Business Schema Markup */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HomeAndConstructionBusiness",
+          "name": "BuildCorp Construction",
+          "image": "https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          "@id": "https://www.buildcorp-construction.example.com/#organization",
+          "url": "https://www.buildcorp-construction.example.com",
+          "telephone": "(555) 123-4567",
+          "priceRange": "$$$",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "123 Builder Way",
+            "addressLocality": "Construct City",
+            "addressRegion": "ST",
+            "postalCode": "12345",
+            "addressCountry": "US"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 40.7128,
+            "longitude": -74.0060
+          },
+          "openingHoursSpecification": {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "08:00",
+            "closes": "17:00"
+          }
+        })}
+      </script>
+
+      {/* Hero Section with Interactive CAD Canvas Background */}
+      <section 
+        className="hero" 
+        ref={heroRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          background: 'linear-gradient(135deg, rgba(240, 249, 255, 0.45) 0%, rgba(241, 245, 249, 0.75) 100%)',
+          padding: '160px 0 100px',
+          textAlign: 'center',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Dynamic HTML5 Canvas background */}
+        <canvas 
+          ref={canvasRef} 
+          style={{ 
+            position: 'absolute', 
+            top: 0, 
+            left: 0, 
+            width: '100%', 
+            height: '100%', 
+            pointerEvents: 'none', 
+            zIndex: 1 
+          }} 
+        />
+
+        <div className="glow-backdrop" style={{ top: '-10%', left: '20%' }}></div>
+        <div className="glow-backdrop" style={{ bottom: '-10%', right: '20%' }}></div>
+
+        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+          >
+            <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', fontWeight: '800', lineHeight: 1.1, marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
+              Building the <span className="text-gradient-gold">Future</span>,<br />
+              Restoring the <span style={{ color: 'var(--text-secondary)' }}>Past</span>
+            </h1>
+          </motion.div>
+          
+          <motion.p 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
+            style={{ fontSize: 'clamp(1.1rem, 2vw, 1.35rem)', color: 'var(--text-secondary)', marginBottom: '2.5rem', maxWidth: '850px', margin: '0 auto 2.5rem' }}
+          >
+            Premier construction and land development services delivering excellence, innovation, and sustainability to every project.
+          </motion.p>
+
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.6, duration: 0.6 }}
+            style={{ display: 'flex', gap: '1.25rem', justifyContent: 'center' }}
+          >
+            <Link to="/projects" className="btn btn-primary">Our Projects</Link>
+            <Link to="/contact" className="btn btn-secondary">Contact Us</Link>
+          </motion.div>
+
+          {/* Stats Bar */}
+          <div style={{ marginTop: '80px' }}>
+            <div className="grid grid-3" style={{ gap: '1.5rem' }}>
+              {[
+                { label: 'Years Experience', end: 20, suffix: '+', icon: <FaAward style={{ color: 'var(--primary-accent)' }} /> },
+                { label: 'Projects Completed', end: 350, suffix: '+', icon: <FaCheckCircle style={{ color: 'var(--primary-accent)' }} /> },
+                { label: 'Client Centric', end: 100, suffix: '%', icon: <FaUsers style={{ color: 'var(--primary-accent)' }} /> }
+              ].map((stat, i) => (
+                <motion.div 
+                  key={i} 
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  className="glass-panel" 
+                  style={{ padding: '1.5rem 2rem', display: 'flex', alignItems: 'center', gap: '1.5rem', textAlign: 'left' }}
+                >
+                  <div style={{ fontSize: '2.2rem' }}>{stat.icon}</div>
+                  <div>
+                    <div style={{ lineHeight: 1 }}>
+                      <AnimatedCounter endValue={stat.end} suffix={stat.suffix} />
+                    </div>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '4px', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '600' }}>{stat.label}</div>
+                  </div>
+                </motion.div>
+              ))}
             </div>
           </div>
-        ))}
-    </div>
-  </div>
-);
+        </div>
+      </section>
 
-const Contact = () => (
-  <div className="container section-padding animate-fade-in">
-    <h1 className="mb-3 text-center">Contact Us</h1>
-    <div className="grid grid-2">
-      <div style={{ backgroundColor: 'var(--bg-white)', padding: '2rem', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }}>
-        <h2 className="mb-3">Get in Touch</h2>
-        <form style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Name</label>
-            <input type="text" style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '4px' }} placeholder="Your Name" />
+      {/* Core Services Section */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <div className="text-center mb-6">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Our Core Expertise</h2>
+            <p className="text-light" style={{ maxWidth: '650px', margin: '0 auto' }}>
+              Comprehensive engineering and structural solutions tailored to meet exact standards and rigorous safety parameters.
+            </p>
           </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Email</label>
-            <input type="email" style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '4px' }} placeholder="Your Email" />
+
+          <div className="grid grid-3">
+            {[
+              { title: 'Commercial Construction', icon: <FaBuilding />, desc: 'Specializing in mid-to-high rise office complexes, structural steel setups, retail centers, and custom logistics assets built with green certifications.' },
+              { title: 'Land Development', icon: <FaTractor />, desc: 'Transforming acreage into master-planned residential and commercial sub-divisions, taking care of soil compaction, grading, and environmental zoning checks.' },
+              { title: 'Project Management', icon: <FaClipboardList />, desc: 'Rigorous end-to-end administration, utilizing BIM models for precise timeline predictions, contractor oversight, and zero-accident site enforcement.' }
+            ].map((service, i) => (
+              <motion.div 
+                key={i} 
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: i * 0.15 }}
+                className="glass-panel"
+                style={{ borderTop: '4px solid var(--primary-accent)' }}
+              >
+                <div style={{ color: 'var(--primary-accent)', fontSize: '2.5rem', marginBottom: '1.25rem' }}>{service.icon}</div>
+                <h3 className="mb-2" style={{ fontSize: '1.35rem' }}>{service.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.95rem' }}>{service.desc}</p>
+              </motion.div>
+            ))}
           </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Message</label>
-            <textarea rows="5" style={{ width: '100%', padding: '0.75rem', border: '1px solid #d1d5db', borderRadius: '4px' }} placeholder="How can we help you?"></textarea>
+        </div>
+      </section>
+
+      {/* Why Choose Us Section */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+        <div className="container">
+          <div className="text-center mb-6">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Why Choose BuildCorp</h2>
+            <p className="text-light" style={{ maxWidth: '650px', margin: '0 auto' }}>
+              We bring structure, safety, and predictability to the construction process.
+            </p>
           </div>
-          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Send Message</button>
-        </form>
-      </div>
-      <div>
-        <h2 className="mb-3">Office Location</h2>
-        <p className="mb-1"><strong>Address:</strong> 123 Builder Way, Construct City, ST 12345</p>
-        <p className="mb-1"><strong>Phone:</strong> (555) 123-4567</p>
-        <p className="mb-3"><strong>Email:</strong> info@company.com</p>
-        <div style={{ width: '100%', height: '300px', backgroundColor: '#e5e7eb', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <p className="text-light">[Google Map Placeholder]</p>
+
+          <div className="grid grid-4">
+            {[
+              { title: 'Certified Safety', icon: <FaShieldAlt />, desc: 'Full-time OSHA-30 site supervisors executing strict weekly safety audits to maintain our zero-accident record.' },
+              { title: 'Predictable Budgets', icon: <FaDollarSign />, desc: 'BIM-supported estimations provide transparent bidding, fixed price options, and mitigation of change orders.' },
+              { title: 'Skilled Engineering', icon: <FaWrench />, desc: 'Licensed structural engineers, project designers, and technicians coordinating every framing calculation.' },
+              { title: 'Sustainable Methods', icon: <FaLeaf />, desc: 'Active LEED alignment, material recycling protocols, and integration of high-efficiency building envelopes.' }
+            ].map((feature, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="glass-panel"
+                style={{ padding: '1.75rem', textAlign: 'center' }}
+              >
+                <div style={{ color: 'var(--primary-accent)', fontSize: '2rem', marginBottom: '1rem' }}>{feature.icon}</div>
+                <h3 className="mb-2" style={{ fontSize: '1.15rem' }}>{feature.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.85rem' }}>{feature.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Our Process Section */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <div className="text-center mb-6">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Our Structured Process</h2>
+            <p className="text-light" style={{ maxWidth: '650px', margin: '0 auto' }}>
+              Every successful build relies on meticulous planning and structured implementation steps.
+            </p>
+          </div>
+
+          <div className="grid grid-4" style={{ gap: '2rem' }}>
+            {[
+              { num: '01', title: 'Consultation & Feasibility', desc: 'Analyzing zoning constraints, site parameters, utilities routing, and creating initial budget scopes.' },
+              { num: '02', title: 'Pre-Construction Planning', desc: 'Coordinating CAD blueprints, structural calculations, soil stress modeling, and material staging logs.' },
+              { num: '03', title: 'Active Execution', desc: 'Deploying heavy equipment, core structural framing, concrete foundation pours, and daily safety sweeps.' },
+              { num: '04', title: 'Handover & Sign-Off', desc: 'Full building systems test, final inspections, punch list resolution, and document delivery.' }
+            ].map((step, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="timeline-card"
+              >
+                <div style={{ color: 'var(--primary-accent)', fontFamily: 'var(--font-heading)', fontWeight: '800', fontSize: '2.5rem', opacity: 0.2, position: 'absolute', top: '-10px', left: '0' }}>
+                  {step.num}
+                </div>
+                <h3 className="mb-2" style={{ fontSize: '1.2rem', marginTop: '20px' }}>{step.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.9rem' }}>{step.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Market Sectors We Serve */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+        <div className="container">
+          <div className="text-center mb-6">
+            <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>Market Sectors We Serve</h2>
+            <p className="text-light" style={{ maxWidth: '650px', margin: '0 auto' }}>
+              From high-capacity transit terminals to medical centers, we specialize in diverse building sectors.
+            </p>
+          </div>
+
+          <div className="grid grid-3">
+            {[
+              { title: 'Commercial Office Spaces', desc: 'Custom workspace architectures, multi-story structural framing, energy-efficient concrete envelopes, and modern layout configurations.' },
+              { title: 'Industrial & Logistics Warehouses', desc: 'Large-scale steel trusses, high-bay inventory structures, soil-stabilized floor slabs, and heavy loading docks.' },
+              { title: 'Healthcare & Biotech Facilities', desc: 'Cleanrooms, hospital wings, emergency corridors, diagnostic suites, and mechanical backup systems compliance.' },
+              { title: 'Civil Infrastructure Works', desc: 'Subway link integrations, bridge abutments, stormwater retention basins, and comprehensive municipal utility routing.' },
+              { title: 'Retail Plazas & Malls', desc: 'Mixed-use commercial grids, pedestrian walkways, complex parking structures, and custom tenant framing specifications.' },
+              { title: 'Multi-Family Residential Parks', desc: 'High-density grading, structural steel townhomes, earthwork grading, and sustainable landscape integrations.' }
+            ].map((sector, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+                className="glass-panel"
+                style={{ padding: '2rem' }}
+              >
+                <h3 className="mb-2" style={{ fontSize: '1.25rem' }}>{sector.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.9rem' }}>{sector.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Safety Compliance & Metrics */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <div className="grid grid-2" style={{ alignItems: 'center', gap: '4rem' }}>
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <h2 className="mb-3" style={{ fontSize: '2.3rem' }}>Safety Metrics & Rigid OSHA Compliance</h2>
+              <p className="text-light mb-3">
+                At BuildCorp, site safety is built directly into our operational guidelines. Every superintendent holds OSHA-30 certifications, coordinating daily site meetings (toolbox talks) to inspect hazards, equipment load capacities, and structural concrete framing integrity.
+              </p>
+              <p className="text-light mb-4">
+                Our proactive measures reflect directly in our industry metrics, keeping our operations running smoothly without delays:
+              </p>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                {[
+                  { title: '0.68 EMR Rating', desc: 'Significantly below the construction industry average rating of 1.0, representing superior safety management.' },
+                  { title: '500,000+ Safe Man-Hours', desc: 'Completed consecutive structural steel and concrete operations with zero lost-time accidents.' },
+                  { title: 'OSHA-30 Credentials', desc: '100% of our on-site foremen and supervisors hold active safety licensing.' }
+                ].map((item, idx) => (
+                  <div key={idx} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                    <FaCheckCircle style={{ color: 'var(--primary-accent)', fontSize: '1.25rem', marginTop: '3px', flexShrink: 0 }} />
+                    <div>
+                      <h4 style={{ fontSize: '1.05rem', fontWeight: '700' }}>{item.title}</h4>
+                      <p className="text-light" style={{ fontSize: '0.85rem' }}>{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              style={{ overflow: 'hidden', borderRadius: '16px', border: '1px solid var(--border-glass)' }}
+            >
+              <img 
+                src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                alt="Construction supervisor directing safety checklist on active site" 
+                style={{ width: '100%', display: 'block' }}
+                loading="lazy"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quality Materials & Sustainability */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+        <div className="container">
+          <div className="glass-panel" style={{ padding: '3.5rem 3rem', textAlign: 'center' }}>
+            <h2 className="mb-3" style={{ fontSize: '2.2rem' }}>Quality Materials Sourcing & Carbon Compliance</h2>
+            <p className="text-light" style={{ maxWidth: '800px', margin: '0 auto 2.5rem', fontSize: '1.05rem' }}>
+              We collaborate exclusively with certified local concrete mixers and structural steel mills to deliver building components that meet or exceed regional wind and seismic load resistance guidelines.
+            </p>
+            <div className="grid grid-3" style={{ gap: '2rem', textAlign: 'left' }}>
+              {[
+                { title: '4000+ PSI Concrete', desc: 'Tested and certified for columns, foundations, and deep grade structural piles.' },
+                { title: 'A572 Grade Steel', desc: 'High-strength structural steel beams for skyscrapers, retail malls, and industrial joists.' },
+                { title: 'USGBC Green Methods', desc: 'Recycling 85% of excavation debris and prioritizing low-carbon cement aggregates.' }
+              ].map((mat, idx) => (
+                <div key={idx} style={{ borderLeft: '3px solid var(--primary-accent)', paddingLeft: '1.5rem' }}>
+                  <h4 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>{mat.title}</h4>
+                  <p className="text-light" style={{ fontSize: '0.85rem' }}>{mat.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+        <div className="container">
+          <h2 className="text-center mb-6" style={{ fontSize: '2.2rem' }}>What Our Partners Say</h2>
+          <div className="grid grid-2">
+            {[
+              { quote: "BuildCorp completed our logistics center ahead of schedule. Their BIM estimations were incredibly accurate, resulting in zero budget changes. Truly professional team.", author: "Marcus Thorne", company: "Apex Logistics Corp" },
+              { quote: "The grading and preparation work on our residential community were exceptional. The sub-soil retaining system they designed completely eliminated our erosion concerns.", author: "Elena Rossi", company: "Greenfield Development Group" }
+            ].map((t, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+                className="glass-panel"
+                style={{ position: 'relative' }}
+              >
+                <p className="text-light mb-3" style={{ fontStyle: 'italic', fontSize: '1.05rem' }}>"{t.quote}"</p>
+                <h4 style={{ color: 'var(--text-primary)' }}>{t.author}</h4>
+                <p className="text-light" style={{ fontSize: '0.85rem', color: 'var(--primary-accent)', fontWeight: '600' }}>{t.company}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </PageWrapper>
+  );
+};
+
+// ----------------------------------------------------
+// About Page Component
+// ----------------------------------------------------
+const About = () => {
+  return (
+    <PageWrapper>
+      <title>About Us | BuildCorp Construction</title>
+      <meta name="description" content="Learn about BuildCorp's legacy of excellence, our history, our safety records, and the core values that drive our commercial general contracting works." />
+
+      {/* Intro */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingBottom: 0 }}>
+        <div className="container">
+          <h1 className="mb-6 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>About BuildCorp</h1>
+          <div className="grid grid-2" style={{ alignItems: 'center', gap: '4rem' }}>
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7 }}
+            >
+              <h2 className="mb-3" style={{ fontSize: '2rem' }}>A Legacy of Construction Excellence</h2>
+              <p className="mb-3 text-light">
+                Founded in 2005, BuildCorp started as a specialized earthworks and grading contractor in Construct City. Over two decades, we have scaled our operations into a premier commercial design-build enterprise, directing complex projects in major civil sectors.
+              </p>
+              <p className="text-light">
+                Today, we direct multi-million dollar structural projects with a dedicated workforce of licensed engineers, planners, and safety supervisors. Our commitment remains identical: absolute transparency, rigid OSHA safety guidelines, and exceptional builds that serve our community stakeholders.
+              </p>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7 }}
+              style={{ overflow: 'hidden', borderRadius: '16px', border: '1px solid var(--border-glass)' }}
+            >
+              <motion.img 
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.4 }}
+                src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                alt="BuildCorp historical construction site showing structural steel assembly" 
+                loading="lazy" 
+                style={{ width: '100%', display: 'block' }} 
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Operating Values (SEO and Content Addition) */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
+        <div className="container">
+          <h2 className="text-center mb-6" style={{ fontSize: '2.2rem' }}>Our Core Operating Principles</h2>
+          <div className="grid grid-3">
+            {[
+              { title: 'Integrity in Bidding', desc: 'We utilize open-book bidding processes, providing detailed cost breakdowns. Clients see exactly where structural resources are allocated, eliminating hidden management fees.' },
+              { title: 'BIM & Technical Innovation', desc: 'Every layout is mapped inside 3D Building Information Modeling (BIM) databases. By running stress simulations, we check for piping and structural conflicts before breaking ground.' },
+              { title: 'LEED Carbon Alignment', desc: 'Our projects prioritize structural concrete with recycled aggregates and energy-efficient building envelopes, keeping carbon emissions and thermal utility bills low.' }
+            ].map((val, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                className="glass-panel"
+                style={{ padding: '2rem' }}
+              >
+                <h3 className="mb-2" style={{ fontSize: '1.25rem', color: 'var(--primary-accent)' }}>{val.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.9rem' }}>{val.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* History Timeline */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+        <div className="container">
+          <h2 className="text-center mb-6" style={{ fontSize: '2.2rem' }}>Our History & Milestones</h2>
+          <div className="grid grid-4" style={{ gap: '2rem' }}>
+            {[
+              { year: '2005', title: 'Groundbreaking Foundation', desc: 'BuildCorp is incorporated in Construct City with 5 employees focusing on residential site grading and sub-soil compaction logs.' },
+              { year: '2012', title: 'Commercial General Contracting', desc: 'Scaled operations to commercial structural steel frames, opening our dedicated local engineering headquarters.' },
+              { year: '2019', title: 'Green Infrastructure Framework', desc: 'Launched our sustainable framework, integrating USGBC green guidelines and low-carbon cement aggregates.' },
+              { year: '2026', title: 'Skyline Achievement Award', desc: 'Honored with the regional engineering award for the complex Downtown Metro Tower project, finished ahead of schedule.' }
+            ].map((milestone, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                className="glass-panel"
+                style={{ borderTop: '4px solid var(--primary-accent)', padding: '1.5rem' }}
+              >
+                <div style={{ fontWeight: '800', fontSize: '1.75rem', color: 'var(--primary-accent)', fontFamily: 'var(--font-heading)' }}>
+                  {milestone.year}
+                </div>
+                <h4 className="mb-1" style={{ fontSize: '1.1rem' }}>{milestone.title}</h4>
+                <p className="text-light" style={{ fontSize: '0.85rem' }}>{milestone.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Professional Team Section */}
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <h2 className="text-center mb-6" style={{ fontSize: '2.2rem' }}>Meet Our Leadership Team</h2>
+          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3rem' }}>
+            Decades of combined engineering and site management expertise guiding BuildCorp towards peak quality and zero-accident sites.
+          </p>
+
+          <div className="grid grid-3">
+            {[
+              { name: 'Marcus Vance', role: 'Managing Director', bio: 'Over 25 years in structural general contracting and heavy civil works. Marcus supervises client relationships, corporate scaling, and commercial bidding checks.' },
+              { name: 'Sarah Jenkins, P.E.', role: 'Lead Structural Engineer', bio: 'Sarah holds structural engineering credentials from leading universities. She manages all blueprint calculations, wind/seismic load stress testing, and BIM simulations.' },
+              { name: 'David Reynolds', role: 'VP of Project Operations', bio: 'A veteran of field logistics, David directs daily site operations, crane staging schedules, supplier material checks, and OSHA safety verification.' }
+            ].map((member, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+                className="glass-panel"
+              >
+                <h3 style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>{member.name}</h3>
+                <div style={{ color: 'var(--primary-accent)', fontWeight: '600', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '1.25rem' }}>
+                  {member.role}
+                </div>
+                <p className="text-light" style={{ fontSize: '0.9rem' }}>{member.bio}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </PageWrapper>
+  );
+};
+
+// ----------------------------------------------------
+// Services Page Component
+// ----------------------------------------------------
+const Services = () => {
+  return (
+    <PageWrapper>
+      <title>Our Services | BuildCorp Construction</title>
+      <meta name="description" content="Explore BuildCorp's construction services, including commercial general contracting, design-build, civil site preparation, seismic retrofits, and LEED green infrastructure." />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Expert Services</h1>
+          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3.5rem' }}>
+            From groundbreaking to final inspections, BuildCorp coordinates all core services to deliver fully certified commercial and civil developments.
+          </p>
+
+          <div className="grid grid-3">
+            {[
+              { 
+                title: 'General Contracting', 
+                icon: <FaHardHat />, 
+                desc: 'Comprehensive coordination of sub-contractors, structural framing, concrete foundation works, and active site management.',
+                items: ['Steel logistics: A572 Grade 50 structural steel beams', 'Concrete foundation: 4000 PSI compressive stress tests', 'Permits: Local zoning compliance & environmental filings', 'Site safety: Daily EMR/OSHA safety briefings & logs']
+              },
+              { 
+                title: 'Design-Build Integration', 
+                icon: <FaDraftingCompass />, 
+                desc: 'A unified delivery system combining custom architectural blueprints directly with our structural engineering team.',
+                items: ['Planning: 3D BIM coordination to check utility conflicts', 'CAD modeling: Wind speed load resistance up to 140 MPH', 'Materials: Selection of low-carbon concrete mix aggregates', 'Scheduling: Integrated task timeline simulations']
+              },
+              { 
+                title: 'Site Preparation', 
+                icon: <FaTractor />, 
+                desc: 'Clearing, excavation, and grading to prepare your land for successful commercial or residential development.',
+                items: ['Excavation: Deep grading with laser level diagnostics', 'Soil stabilization: Geotextile grids & compaction tests', 'Utility lines: Trenching for stormwater drainage routing', 'Erosion controls: Silt barrier layouts & grading checks']
+              },
+              { 
+                title: 'Custom Renovations', 
+                icon: <FaPaintRoller />, 
+                desc: 'Breathing new life into existing commercial structures with core additions, modifications, and structural refits.',
+                items: ['Retrofits: Structural seismic shear wall reinforcements', 'Envelopes: Thermal insulated curtain walls (R-30 rating)', 'HVAC upgrades: Energy-efficient mechanical duct refitting', 'Masonry updates: Historic brick facade restoration']
+              },
+              { 
+                title: 'Project Management', 
+                icon: <FaClipboardList />, 
+                desc: 'Rigorous timeline and cost administration utilizing modern project tracking platforms to minimize errors.',
+                items: ['Logistics: Cloud-based material tracking databases', 'Cost tracking: Fixed-price contract bidding to limit overrides', 'Verification: Sub-contractor liability insurance checks', 'Risk audit: Weekly schedule progress audits']
+              },
+              { 
+                title: 'Green Infrastructure', 
+                icon: <FaGlobe />, 
+                desc: 'Guiding developers to construct energy-efficient buildings aligned with global LEED sustainability criteria.',
+                items: ['Certification: LEED AP consultancy to secure energy credits', 'Energy grids: Photovoltaic solar array mounting layouts', 'Sourcing: Recycled structural steel & certified timber', 'Water loops: Permeable pavement blocks & greywater filters']
+              }
+            ].map((service, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+                className="glass-panel"
+                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '1.25rem' }}>
+                    <div style={{ color: 'var(--primary-accent)', fontSize: '2rem' }}>{service.icon}</div>
+                    <h3 style={{ fontSize: '1.25rem' }}>{service.title}</h3>
+                  </div>
+                  <p className="text-light mb-3" style={{ fontSize: '0.9rem' }}>{service.desc}</p>
+                  
+                  {/* Detailed list sub-items */}
+                  <ul style={{ listStyle: 'none', paddingLeft: 0, borderTop: '1px solid var(--border-glass)', paddingTop: '1rem', marginTop: '1rem' }}>
+                    {service.items.map((item, idx) => (
+                      <li key={idx} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+                        <FaCheckCircle style={{ color: 'var(--primary-accent)', fontSize: '0.75rem', flexShrink: 0 }} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </PageWrapper>
+  );
+};
+
+// ----------------------------------------------------
+// Projects Page Component (Filterable Case Studies)
+// ----------------------------------------------------
+const Projects = () => {
+  const [filter, setFilter] = useState('All');
+
+  const projectList = [
+    { 
+      title: 'Skyline Office Tower', 
+      cat: 'Commercial', 
+      img: 'https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Constructing a 15-story complex in an active downtown core with a highly restricted workspace footprint.',
+      solution: 'Used off-site fabrication staging yards and scheduled just-in-time steel deliveries timed to the hour.',
+      result: 'Completed 3 weeks early with a perfect safety rating, earning LEED Gold certification.',
+      loc: 'Construct City, ST',
+      sqft: '180,000 sq ft',
+      lead: 'Sarah Jenkins, P.E.',
+      duration: '18 Months',
+      system: 'A572 Grade 50 Steel & Shear Core'
+    },
+    { 
+      title: 'Oakridge Residential', 
+      cat: 'Land Development', 
+      img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Steep hillside grading requiring stable retaining structures and deep soil stabilization grids.',
+      solution: 'Designed and installed a custom retention wall system paired with high-volume sub-soil drainage channels.',
+      result: 'Stabilized soil profiles for 45 building pads, avoiding erosion risks during rainy seasons.',
+      loc: 'Oakridge Hills, ST',
+      sqft: '45 building pads',
+      lead: 'David Reynolds',
+      duration: '9 Months',
+      system: 'Geotextile stabilization & grading'
+    },
+    { 
+      title: 'Downtown Metro Hub', 
+      cat: 'Project Management', 
+      img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Merging modern high-capacity subway terminals while preserving a historic 120-year-old brick facade.',
+      solution: 'Installed structural bracing scaffolding to support facade walls while rebuilding the core framework.',
+      result: 'Successfully delivered the civil hub with zero structural cracks on the historic facade.',
+      loc: 'Metro Central, ST',
+      sqft: '85,000 sq ft',
+      lead: 'Marcus Vance',
+      duration: '22 Months',
+      system: 'Facade underpinning & bracing'
+    },
+    { 
+      title: 'Riverside Plaza', 
+      cat: 'Commercial', 
+      img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Water table infiltration due to the close proximity to active river borders.',
+      solution: 'Engineered a deep-site bentonite slurry wall block system and concrete structural floor seals.',
+      result: 'Provided a completely dry, fully sealed 2-level underground commercial vehicle vault.',
+      loc: 'Riverside District, ST',
+      sqft: '120,000 sq ft',
+      lead: 'Sarah Jenkins, P.E.',
+      duration: '14 Months',
+      system: 'Bentonite slurry wall & floor seal'
+    },
+    { 
+      title: 'Vertex Logistics Center', 
+      cat: 'Commercial', 
+      img: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Large span roof architecture with zero inner support column requirements.',
+      solution: 'Utilized long-span pre-stressed steel trusses hoisted by specialized dual cranes.',
+      result: 'Delivered 250,000 sq ft of contiguous, unobstructed interior inventory floor space.',
+      loc: 'West Highway Zone, ST',
+      sqft: '250,000 sq ft',
+      lead: 'David Reynolds',
+      duration: '11 Months',
+      system: 'Long-span pre-stressed trusses'
+    },
+    { 
+      title: 'Eco-Friendly Estates', 
+      cat: 'Land Development', 
+      img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+      challenge: 'Transforming industrial land requiring full soil purification and layout optimizations.',
+      solution: 'Conducted targeted biological soil remediation checks and organized advanced water recycling grids.',
+      result: 'Transformed raw land into a certified, fully green residential community zone.',
+      loc: 'North Valley, ST',
+      sqft: '30 green home pads',
+      lead: 'Marcus Vance',
+      duration: '12 Months',
+      system: 'Bioremediation & graywater loop'
+    }
+  ];
+
+  const categories = ['All', 'Commercial', 'Land Development', 'Project Management'];
+
+  const filteredProjects = filter === 'All' 
+    ? projectList 
+    : projectList.filter(p => p.cat === filter);
+
+  return (
+    <PageWrapper>
+      <title>Featured Projects | BuildCorp Construction</title>
+      <meta name="description" content="Explore BuildCorp's commercial building, project management, and land development case studies with detailed technical structural specifications tables." />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Featured Case Studies</h1>
+          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 2.5rem' }}>
+            An in-depth look at our structural challenges, solutions, and completed results.
+          </p>
+
+          {/* Filter Tab bar */}
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '3.5rem' }}>
+            {categories.map((cat, i) => (
+              <button
+                key={i}
+                onClick={() => setFilter(cat)}
+                className="btn btn-secondary"
+                style={{
+                  padding: '8px 20px',
+                  fontSize: '0.85rem',
+                  backgroundColor: filter === cat ? 'var(--primary-accent)' : 'transparent',
+                  color: filter === cat ? '#fff' : 'var(--text-primary)',
+                  borderColor: filter === cat ? 'var(--primary-accent)' : 'rgba(15, 23, 42, 0.15)'
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Portfolio grid with detailed text */}
+          <motion.div layout className="grid grid-3">
+            <AnimatePresence mode="popLayout">
+              {filteredProjects.map((project) => (
+                <motion.div
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.4 }}
+                  key={project.title}
+                  className="glass-panel"
+                  style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-glass)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+                >
+                  <div>
+                    <div style={{ overflow: 'hidden', height: '200px' }}>
+                      <motion.img 
+                        whileHover={{ scale: 1.05 }}
+                        transition={{ duration: 0.3 }}
+                        src={project.img} 
+                        alt={`${project.title} - BuildCorp ${project.cat}`} 
+                        loading="lazy" 
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                      />
+                    </div>
+                    <div style={{ padding: '1.5rem 1.5rem 0' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--primary-accent)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{project.cat}</span>
+                      <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', marginTop: '4px' }}>{project.title}</h3>
+                      
+                      {/* Challenge, Solution, Result layout */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.825rem' }}>
+                        <div>
+                          <strong style={{ color: 'var(--text-primary)' }}>CHALLENGE: </strong>
+                          <span className="text-light">{project.challenge}</span>
+                        </div>
+                        <div>
+                          <strong style={{ color: 'var(--text-primary)' }}>SOLUTION: </strong>
+                          <span className="text-light">{project.solution}</span>
+                        </div>
+                      </div>
+
+                      {/* Technical specifications grid table */}
+                      <div style={{ marginTop: '1.25rem', borderTop: '1px solid var(--border-glass)', paddingTop: '0.75rem', pb: '0.5rem', fontSize: '0.75rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem 1rem' }}>
+                        <div><strong style={{ color: 'var(--text-primary)' }}>Location:</strong> <span className="text-light">{project.loc}</span></div>
+                        <div><strong style={{ color: 'var(--text-primary)' }}>Area:</strong> <span className="text-light">{project.sqft}</span></div>
+                        <div><strong style={{ color: 'var(--text-primary)' }}>Lead:</strong> <span className="text-light">{project.lead}</span></div>
+                        <div><strong style={{ color: 'var(--text-primary)' }}>Duration:</strong> <span className="text-light">{project.duration}</span></div>
+                        <div style={{ gridColumn: 'span 2' }}><strong style={{ color: 'var(--text-primary)' }}>System:</strong> <span className="text-light" style={{ color: 'var(--primary-accent)', fontWeight: '500' }}>{project.system}</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div style={{ padding: '0 1.5rem 1.5rem', marginTop: '1rem' }}>
+                    <div style={{ borderTop: '1px solid var(--border-glass)', paddingTop: '0.75rem', fontSize: '0.825rem' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>RESULT: </strong>
+                      <span className="text-light" style={{ color: 'var(--secondary-accent)', fontWeight: '500' }}>{project.result}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      </section>
+    </PageWrapper>
+  );
+};
+
+// ----------------------------------------------------
+// Contact Page Component
+// ----------------------------------------------------
+const Contact = () => {
+  return (
+    <PageWrapper>
+      <title>Contact Us | BuildCorp Construction</title>
+      <meta name="description" content="Get in touch with BuildCorp Construction. Contact our offices in Construct City for bids, consultations, subcontractor pre-qualification, and career listings." />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+        <div className="container">
+          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Partner With Us</h1>
+          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3.5rem' }}>
+            Ready to break ground? Send us a message or contact our administration desk to request a project estimate.
+          </p>
+
+          <div className="grid grid-2" style={{ gap: '4rem' }}>
+            {/* Contact Details */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <h2 className="mb-3" style={{ fontSize: '2rem' }}>Office Location & Support</h2>
+              <p className="text-light mb-4">
+                We are actively looking for commercial, design-build, and site engineering partners. Let’s construct the future together.
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div style={{ display: 'flex', width: '50px', height: '50px', borderRadius: '8px', backgroundColor: 'rgba(217,119,6,0.05)', color: 'var(--primary-accent)', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem' }}>
+                    <FaPhone />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>TELEPHONE</h4>
+                    <p style={{ fontWeight: '600' }}>(555) 123-4567</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div style={{ display: 'flex', width: '50px', height: '50px', borderRadius: '8px', backgroundColor: 'rgba(217,119,6,0.05)', color: 'var(--primary-accent)', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem' }}>
+                    <FaEnvelope />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>EMAIL DESK</h4>
+                    <p style={{ fontWeight: '600' }}>info@buildcorp-construction.example.com</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div style={{ display: 'flex', width: '50px', height: '50px', borderRadius: '8px', backgroundColor: 'rgba(217,119,6,0.05)', color: 'var(--primary-accent)', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem' }}>
+                    <FaMapMarkerAlt />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>HEAD OFFICE</h4>
+                    <p style={{ fontWeight: '600' }}>123 Builder Way, Construct City, ST 12345</p>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div style={{ display: 'flex', width: '50px', height: '50px', borderRadius: '8px', backgroundColor: 'rgba(217,119,6,0.05)', color: 'var(--primary-accent)', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem' }}>
+                    <FaClock />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>OPERATING HOURS</h4>
+                    <p style={{ fontWeight: '600' }}>Monday - Friday, 8:00 AM - 5:00 PM</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Premium Glassmorphic Form */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="glass-panel"
+            >
+              <form style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div>
+                  <label htmlFor="name" style={{ display: 'block', marginBottom: '0.5rem' }}>Your Name</label>
+                  <input type="text" id="name" placeholder="John Doe" className="input-glass" />
+                </div>
+                <div>
+                  <label htmlFor="email" style={{ display: 'block', marginBottom: '0.5rem' }}>Email Address</label>
+                  <input type="email" id="email" placeholder="john@example.com" className="input-glass" />
+                </div>
+                <div>
+                  <label htmlFor="msg" style={{ display: 'block', marginBottom: '0.5rem' }}>Message / Quote Detail</label>
+                  <textarea id="msg" rows="5" placeholder="How can we help your organization?" className="input-glass" style={{ resize: 'vertical' }}></textarea>
+                </div>
+                <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Send Inquiry</button>
+              </form>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Subcontractor Pre-qualification & Careers */}
+      <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)', paddingTop: '60px' }}>
+        <div className="container">
+          <h2 className="text-center mb-6" style={{ fontSize: '2.2rem' }}>Subcontractor Pre-qualification & Opportunities</h2>
+          <div className="grid grid-2" style={{ gap: '2.5rem', marginTop: '2rem' }}>
+            <div className="glass-panel" style={{ padding: '2rem' }}>
+              <h3 className="mb-2" style={{ fontSize: '1.25rem', color: 'var(--primary-accent)' }}>Bidding & Subcontractor Criteria</h3>
+              <p className="text-light mb-3" style={{ fontSize: '0.9rem' }}>
+                We actively expand our network of skilled framing, mechanical, concrete, and electrical trade subcontractors. To qualify for active bid listings, all operators must submit pre-qualification logs.
+              </p>
+              <ul style={{ listStyle: 'none', paddingLeft: 0 }}>
+                {[
+                  'OSHA-10 safety certification for all field tradesmen.',
+                  'Minimum general liability insurance coverage of $2,000,000.',
+                  'Proven references of 3 commercial or civil builds completed.',
+                  'Submission of historical experience modification rate (EMR) indices.'
+                ].map((item, idx) => (
+                  <li key={idx} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
+                    <FaCheckCircle style={{ color: 'var(--primary-accent)', fontSize: '0.75rem', flexShrink: 0 }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="glass-panel" style={{ padding: '2rem' }}>
+              <h3 className="mb-2" style={{ fontSize: '1.25rem', color: 'var(--primary-accent)' }}>Join Our Field Team</h3>
+              <p className="text-light mb-3" style={{ fontSize: '0.9rem' }}>
+                BuildCorp is always looking for licensed civil designers, site superintendents, estimators, and heavy equipment mechanics. We offer competitive salaries, health coverage, and active career advancement logs.
+              </p>
+              <p className="text-light" style={{ fontSize: '0.9rem' }}>
+                Send your resume, professional PE licensing credentials (if applicable), and active OSHA cert logs to <strong style={{ color: 'var(--text-primary)' }}>careers@buildcorp-construction.example.com</strong> to schedule an initial interview.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </PageWrapper>
+  );
+};
+
+// ----------------------------------------------------
+// FAQ Component (Expanded)
+// ----------------------------------------------------
+const FAQ = () => (
+  <PageWrapper>
+    <title>Frequently Asked Questions | BuildCorp Construction</title>
+    <meta name="description" content="Find answers to common questions about BuildCorp's commercial contracting, land development, and project management processes." />
+    
+    <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+      <div className="container" style={{ maxWidth: '850px' }}>
+        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Frequently Asked Questions</h1>
+        <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3rem' }}>
+          Have questions about pricing, safety audits, or design integrations? Find our detailed explanations below.
+        </p>
+
+        <div style={{ marginTop: '2.5rem' }}>
+          {[
+            { q: 'What sectors of construction does BuildCorp cover?', a: 'BuildCorp specializes in mid-to-high rise commercial offices, retail plazas, industrial distribution logistics centers, and large-scale residential subdivisions.' },
+            { q: 'How do you handle site safety and OSHA guidelines?', a: 'Every BuildCorp project features a full-time, OSHA-30 certified supervisor. We implement weekly safety sweeps, strict site access protocols, and mandate daily task briefings.' },
+            { q: 'Are your designs environmentally sustainable?', a: 'Yes! We coordinate with certified LEED AP inspectors to specify high-efficiency thermal insulation, bio-remediated land planning, and recycled concrete aggregates.' },
+            { q: 'How do you ensure projects stay within the proposed budget?', a: 'We utilize state-of-the-art BIM scheduling and estimation software. By mapping blueprints inside a digital database first, we check for layout overrides and eliminate costly change orders.' },
+            { q: 'Do you work alongside third-party architectural partners?', a: 'Absolutely. While we offer a full Design-Build integration model, we regularly coordinate as General Contractors executing blueprints developed by our clients\' custom architecture firms.' },
+            { q: 'What structural warranties do you offer post-handover?', a: 'BuildCorp delivers a standard 12-month absolute warranty on all mechanical, electrical, and finish systems. We also offer extended structural guarantees depending on the building specifications.' }
+          ].map((faq, i) => (
+            <motion.details 
+              key={i}
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.1 }}
+            >
+              <summary>{faq.q}</summary>
+              <p>{faq.a}</p>
+            </motion.details>
+          ))}
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </PageWrapper>
 );
 
+// ----------------------------------------------------
+// Privacy Policy Component
+// ----------------------------------------------------
+const Privacy = () => (
+  <PageWrapper>
+    <title>Privacy Policy | BuildCorp Construction</title>
+    <meta name="description" content="Read BuildCorp's privacy policy to understand how we protect and manage your personal details and contact submissions." />
+    <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+      <div className="container" style={{ maxWidth: '850px' }}>
+        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Privacy Policy</h1>
+        <div className="glass-panel" style={{ marginTop: '2rem' }}>
+          <h3 className="mb-2">Data Protection Protocols</h3>
+          <p className="text-light mb-4">We protect user submissions with server-level SSL encryptions. BuildCorp Construction never sells, rents, or leases contact details to third-party marketing brokers or advertisement databases.</p>
+          <h3 className="mb-2">Purging Information</h3>
+          <p className="text-light">If you wish to remove your submitted name and project particulars from our database, contact us via email, and our server administrators will address your concern immediately.</p>
+        </div>
+      </div>
+    </section>
+  </PageWrapper>
+);
+
+// ----------------------------------------------------
+// Terms and Conditions Component
+// ----------------------------------------------------
+const Terms = () => (
+  <PageWrapper>
+    <title>Terms & Conditions | BuildCorp Construction</title>
+    <meta name="description" content="View the terms and conditions for utilizing BuildCorp's construction and development website." />
+    <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+      <div className="container" style={{ maxWidth: '850px' }}>
+        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Terms & Conditions</h1>
+        <div className="glass-panel" style={{ marginTop: '2rem' }}>
+          <h3 className="mb-2">Acceptance of Terms</h3>
+          <p className="text-light mb-4">By reviewing this website, you confirm your acceptance of all terms of service and agree to coordinate communications with BuildCorp administrators fairly.</p>
+          <h3 className="mb-2">Intellectual Properties</h3>
+          <p className="text-light">All construction photography, project specifications, and dynamic graphics displayed are the property of BuildCorp and cannot be copied without permission.</p>
+        </div>
+      </div>
+    </section>
+  </PageWrapper>
+);
+
+// ----------------------------------------------------
+// Custom JCB Backhoe Loader Logo SVG (Recognizable construction vehicle)
+// ----------------------------------------------------
+const JcbLogo = ({ color = "currentColor", size = 28 }) => (
+  <svg 
+    width={size * 1.3} 
+    height={size} 
+    viewBox="0 0 32 24" 
+    fill="none" 
+    stroke={color} 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+    style={{ flexShrink: 0 }}
+  >
+    {/* Chassis / Body link */}
+    <path d="M11 17h10" />
+    
+    {/* Cabin (proportional) */}
+    <path d="M11 13V7h5.5l1.5 2.5V13H11z" />
+    <path d="M13 7v6" strokeWidth="1" />
+    
+    {/* Big Rear Wheel */}
+    <circle cx="11" cy="17" r="3.2" strokeWidth="2.2" />
+    <circle cx="11" cy="17" r="0.8" fill={color} />
+    
+    {/* Small Front Wheel */}
+    <circle cx="21" cy="18.2" r="2" strokeWidth="1.8" />
+    <circle cx="21" cy="18.2" r="0.5" fill={color} />
+
+    {/* Front Loader Arm & Shovel (Left side scoop) */}
+    <path d="M15 13L6 17" />
+    <path d="M12 14L5 18" strokeWidth="1.5" />
+    <path d="M5 16l-3.5 4h6.5z" fill={color} stroke="none" />
+
+    {/* Backhoe Crane Arm & Excavator Bucket (Right side) */}
+    <path d="M14 11.5l5.5-6.5" strokeWidth="2.2" />
+    <path d="M19.5 5l4.5 6.5" strokeWidth="1.8" />
+    <path d="M15.5 9.5l3.5-4" strokeWidth="1" opacity="0.75" />
+    <path d="M24 11.5l2 2-1.2 1.2-2-2z" fill={color} stroke="none" />
+  </svg>
+);
+
+// ----------------------------------------------------
 // Navbar Component
+// ----------------------------------------------------
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+
+  const isActive = (path) => location.pathname === path;
+
   return (
     <nav className="navbar">
       <div className="container navbar-container">
-        <Link to="/" className="logo">
-          <FaBuilding color="var(--secondary-color)" /> Build<span>Corp</span>
+        <Link to="/" className="logo" style={{ gap: '0.4rem' }}>
+          <JcbLogo color="var(--primary-accent)" /> Build<span>Corp</span>
         </Link>
-        <div className={`nav-links ${isOpen ? 'active-mobile' : ''}`} style={{ display: isOpen ? 'flex' : undefined, flexDirection: isOpen ? 'column' : 'row', position: isOpen ? 'absolute' : 'static', top: '100%', left: 0, width: '100%', backgroundColor: 'var(--bg-white)', padding: isOpen ? '1rem 20px' : 0, boxShadow: isOpen ? 'var(--shadow-md)' : 'none' }}>
-          <Link to="/" onClick={() => setIsOpen(false)}>Home</Link>
-          <Link to="/about" onClick={() => setIsOpen(false)}>About Us</Link>
-          <Link to="/services" onClick={() => setIsOpen(false)}>Services</Link>
-          <Link to="/projects" onClick={() => setIsOpen(false)}>Projects</Link>
-          <Link to="/contact" onClick={() => setIsOpen(false)}>Contact</Link>
+        <div className={`nav-links ${isOpen ? 'active-mobile' : ''}`}>
+          <Link to="/" className={isActive('/') ? 'active' : ''} onClick={() => setIsOpen(false)}>Home</Link>
+          <Link to="/about" className={isActive('/about') ? 'active' : ''} onClick={() => setIsOpen(false)}>About Us</Link>
+          <Link to="/services" className={isActive('/services') ? 'active' : ''} onClick={() => setIsOpen(false)}>Services</Link>
+          <Link to="/projects" className={isActive('/projects') ? 'active' : ''} onClick={() => setIsOpen(false)}>Projects</Link>
+          <Link to="/contact" className={isActive('/contact') ? 'active' : ''} onClick={() => setIsOpen(false)}>Contact</Link>
         </div>
-        <div className="mobile-toggle" style={{ display: 'none', cursor: 'pointer', fontSize: '1.5rem', color: 'var(--primary-color)' }} onClick={() => setIsOpen(!isOpen)}>
+        <div 
+          className="mobile-toggle" 
+          style={{ display: 'none', cursor: 'pointer', fontSize: '1.5rem', color: 'var(--text-primary)' }} 
+          onClick={() => setIsOpen(!isOpen)}
+        >
           {isOpen ? <FaTimes /> : <FaBars />}
         </div>
       </div>
@@ -156,18 +1537,24 @@ const Navbar = () => {
   );
 };
 
+// ----------------------------------------------------
 // Footer Component
+// ----------------------------------------------------
 const Footer = () => (
   <footer className="footer">
     <div className="container">
       <div className="footer-grid">
         <div>
-          <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><FaBuilding color="var(--secondary-color)" /> BuildCorp</h4>
-          <p style={{ color: '#94a3b8', marginBottom: '1.5rem' }}>Your trusted partner in building the future and developing communities with excellence and integrity.</p>
+          <h4 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <JcbLogo color="var(--primary-accent)" /> BuildCorp
+          </h4>
+          <p style={{ color: '#94a3b8', marginBottom: '1.5rem', fontSize: '0.95rem' }}>
+            Your trusted partner in building the future and developing communities with excellence and integrity.
+          </p>
         </div>
         <div>
           <h4>Quick Links</h4>
-          <ul className="footer-links">
+          <ul className="footer-links" style={{ listStyle: 'none' }}>
             <li><Link to="/about">About Us</Link></li>
             <li><Link to="/services">Services</Link></li>
             <li><Link to="/projects">Projects</Link></li>
@@ -176,7 +1563,7 @@ const Footer = () => (
         </div>
         <div>
           <h4>Legal</h4>
-          <ul className="footer-links">
+          <ul className="footer-links" style={{ listStyle: 'none' }}>
             <li><Link to="/faq">FAQ</Link></li>
             <li><Link to="/privacy">Privacy Policy</Link></li>
             <li><Link to="/terms">Terms & Conditions</Link></li>
@@ -190,26 +1577,38 @@ const Footer = () => (
   </footer>
 );
 
-// Main App Component
-function App() {
+// ----------------------------------------------------
+// Main App Component with Route Transitions
+// ----------------------------------------------------
+function AppContent() {
+  const location = useLocation();
+
   return (
-    <Router>
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <Navbar />
-        <main style={{ flex: 1 }}>
-          <Routes>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative' }}>
+      <Navbar />
+      <main style={{ flex: 1, position: 'relative' }}>
+        <AnimatePresence mode="wait">
+          <Routes location={location} key={location.pathname}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/faq" element={<div className="container section-padding"><h1 className="text-center">FAQ</h1><p className="text-center mt-4">Coming Soon.</p></div>} />
-            <Route path="/privacy" element={<div className="container section-padding"><h1 className="text-center">Privacy Policy</h1><p className="text-center mt-4">Standard Privacy Policy terms will go here.</p></div>} />
-            <Route path="/terms" element={<div className="container section-padding"><h1 className="text-center">Terms & Conditions</h1><p className="text-center mt-4">Standard Terms and Conditions will go here.</p></div>} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
           </Routes>
-        </main>
-        <Footer />
-      </div>
+        </AnimatePresence>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }

@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Privacy Policy - BuildCorp Construction";
+$page_title = "Privacy Policy | BuildCorp Construction";
+$page_desc = "Learn about how BuildCorp Construction collects, utilizes, and secures customer information on our official website.";
+$page_keywords = "privacy policy, buildcorp privacy, user details protection";
 require_once 'includes/header.php'; 
 ?>
 <section class="hero" style="padding: 60px 0;">

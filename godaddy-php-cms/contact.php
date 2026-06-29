@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Contact Us - BuildCorp Construction";
+$page_title = "Contact Us | BuildCorp Construction";
+$page_desc = "Get in touch with BuildCorp Construction. Contact our office for contracting quotes, consultations, or general inquiries.";
+$page_keywords = "contact builders, construction quote, construct city general contractor, buildcorp telephone";
 require_once 'includes/header.php'; 
 $csrf_token = generate_csrf_token();
 ?>

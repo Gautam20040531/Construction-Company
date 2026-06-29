@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Portfolio - BuildCorp Construction";
+$page_title = "Featured Projects | BuildCorp Construction";
+$page_desc = "Explore our portfolio of completed projects including commercial high-rises, residential developments, and custom industrial facilities.";
+$page_keywords = "commercial builders portfolio, construction project gallery, land development projects";
 require_once 'includes/header.php'; 
 $data = get_page_data('portfolio');
 ?>
@@ -19,7 +21,7 @@ $data = get_page_data('portfolio');
             <?php if(!empty($data['projects']) && is_array($data['projects'])): ?>
                 <?php foreach($data['projects'] as $project): ?>
                     <div class="card" style="padding: 0; overflow: hidden;">
-                        <img src="<?= htmlspecialchars($project['image'] ?? '') ?>" alt="<?= htmlspecialchars($project['title'] ?? '') ?>" style="width: 100%; height: 250px; object-fit: cover; display: block;">
+                        <img src="<?= htmlspecialchars($project['image'] ?? '') ?>" alt="<?= htmlspecialchars($project['title'] ?? 'Construction Project') ?> - <?= htmlspecialchars($project['category'] ?? 'BuildCorp') ?> - BuildCorp" loading="lazy" style="width: 100%; height: 250px; object-fit: cover; display: block;">
                         <div style="padding: 1.5rem;">
                             <h3 style="margin-bottom: 0.5rem;"><?= htmlspecialchars($project['title'] ?? '') ?></h3>
                             <p style="color: var(--text-light); font-weight: bold;"><?= htmlspecialchars($project['category'] ?? '') ?></p>

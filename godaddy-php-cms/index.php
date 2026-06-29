@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Home - BuildCorp Construction (Dark Theme)";
+$page_title = "BuildCorp | Premier Commercial Construction & Land Development";
+$page_desc = "BuildCorp Construction delivers premier commercial construction, end-to-end project management, and land development services with a legacy of excellence for over 20 years.";
+$page_keywords = "commercial construction, land development, site preparation, buildcorp, local builders, general contracting";
 require_once 'includes/header.php'; 
 $data = get_page_data('home');
 $services = get_page_data('services'); // Load services for the grid
@@ -59,8 +61,7 @@ $faq_data = get_page_data('faq'); // Load FAQ
             <?php if(!empty($services['services']) && is_array($services['services'])): ?>
                 <?php $count = 0; foreach($services['services'] as $service): if($count++ >= 3) break; ?>
                     <div class="service-card">
-                        <!-- Placeholder Image based on index -->
-                        <img src="https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Service Image">
+                        <img src="https://images.unsplash.com/photo-1541888086425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="<?= htmlspecialchars($service['title'] ?? 'Construction Service') ?> - BuildCorp" loading="lazy">
                         <div class="service-card-body">
                             <h3><?= htmlspecialchars($service['title'] ?? '') ?></h3>
                             <p><?= htmlspecialchars(substr($service['description'] ?? '', 0, 100)) ?>...</p>
@@ -138,7 +139,7 @@ $faq_data = get_page_data('faq'); // Load FAQ
         <?php if(!empty($portfolio['projects']) && is_array($portfolio['projects'])): ?>
             <?php $count = 0; foreach($portfolio['projects'] as $project): if($count++ >= 4) break; ?>
                 <div class="portfolio-item">
-                    <img src="<?= htmlspecialchars($project['image'] ?? '') ?>" alt="Project">
+                    <img src="<?= htmlspecialchars($project['image'] ?? '') ?>" alt="<?= htmlspecialchars($project['title'] ?? 'Construction Project') ?> - BuildCorp" loading="lazy">
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>

@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Terms & Conditions - BuildCorp Construction";
+$page_title = "Terms & Conditions | BuildCorp Construction";
+$page_desc = "Review the terms and conditions governing the use of the official BuildCorp Construction website and service descriptions.";
+$page_keywords = "terms and conditions, website terms of use, buildcorp terms";
 require_once 'includes/header.php'; 
 ?>
 <section class="hero" style="padding: 60px 0;">

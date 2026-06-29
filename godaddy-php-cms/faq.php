@@ -1,5 +1,7 @@
 <?php 
-$page_title = "FAQ - BuildCorp Construction";
+$page_title = "Frequently Asked Questions | BuildCorp Construction";
+$page_desc = "Find answers to frequently asked questions about BuildCorp's commercial contracting, project timelines, and development solutions.";
+$page_keywords = "construction FAQ, building services answers, contractor questions";
 require_once 'includes/header.php'; 
 $data = get_page_data('faq');
 ?>

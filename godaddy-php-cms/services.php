@@ -1,5 +1,7 @@
 <?php 
-$page_title = "Services - BuildCorp Construction";
+$page_title = "Our Services | BuildCorp Construction";
+$page_desc = "Discover our comprehensive range of services including General Contracting, Design-Build, Site Preparation, and Custom Renovations.";
+$page_keywords = "general contractor services, site preparation, custom renovations, design build construction";
 require_once 'includes/header.php'; 
 $data = get_page_data('services');
 ?>
