@@ -21,8 +21,8 @@ $faq_data = get_page_data('faq'); // Load FAQ
         <p><?= htmlspecialchars($data['hero_subtitle'] ?? 'Premier construction services.') ?></p>
         
         <div class="hero-btns">
-            <a href="contact.php" class="btn btn-primary">Request Consultation</a>
-            <a href="services.php" class="btn btn-outline">View Our Services</a>
+            <a href="projects.php" class="btn btn-primary" style="border: none;">Our Projects</a>
+            <a href="contact.php" class="btn btn-outline">Contact Us</a>
         </div>
         
         <!-- Stats Row -->
