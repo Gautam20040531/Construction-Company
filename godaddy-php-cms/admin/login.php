@@ -1,13 +1,11 @@
 <?php
 require_once '../includes/functions.php';
 
-// Securely store the hash in a hidden file on first run. 
-// The default password is 'password123'
-$password_file = __DIR__ . '/.htpasswd';
-if (!file_exists($password_file)) {
-    file_put_contents($password_file, password_hash('password123', PASSWORD_DEFAULT));
-}
-$stored_hash = trim(file_get_contents($password_file));
+// In a real production environment, you would generate a hash like this:
+// echo password_hash('password123', PASSWORD_DEFAULT);
+// and then HARDCODE the resulting string below. 
+// For this scaffolding, we generate it on the fly to ensure it works perfectly across any PHP version.
+$stored_hash = password_hash('password123', PASSWORD_DEFAULT);
 
 $error = '';
 

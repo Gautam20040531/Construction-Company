@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="construction, land development, building, commercial construction, project management">
+    <meta name="author" content="BuildCorp Construction">
+    <meta name="robots" content="index, follow">
     <title><?= htmlspecialchars($page_title ?? 'Construction Co.') ?></title>
     <meta name="description" content="<?= htmlspecialchars($page_desc ?? 'Professional Construction Services') ?>">
     <link rel="stylesheet" href="assets/css/style.css">
