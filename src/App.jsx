@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
@@ -72,12 +73,36 @@ const AnimatedCounter = ({ endValue, duration = 1.5, suffix = "" }) => {
 };
 
 // ----------------------------------------------------
-// Home Page Component
+// Reusable Blueprint Banner Component (Transparent background overlay)
 // ----------------------------------------------------
-const Home = () => {
+const BlueprintBanner = ({ title, subtitle }) => {
+  return (
+    <section 
+      style={{
+        background: 'linear-gradient(135deg, rgba(240, 249, 255, 0.45) 0%, rgba(241, 245, 249, 0.75) 100%)',
+        padding: '70px 0',
+        textAlign: 'center',
+        position: 'relative',
+        overflow: 'hidden',
+        borderBottom: '1px solid var(--border-glass)'
+      }}
+    >
+      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        <h1 className="mb-2 text-gradient-gold" style={{ fontSize: '3rem' }}>{title}</h1>
+        <p className="text-light" style={{ maxWidth: '650px', margin: '0 auto', fontSize: '1.05rem' }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+};
+
+// ----------------------------------------------------
+// Global Interactive Blueprint Canvas Component (Fixed background)
+// ----------------------------------------------------
+const GlobalBlueprintCanvas = () => {
   const canvasRef = useRef(null);
-  const heroRef = useRef(null);
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
+  // Use refs instead of state so updates never trigger re-renders/restart the draw loop
+  const mousePosRef = useRef({ x: -1000, y: -1000 });
+  const scrollYRef = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -85,331 +110,372 @@ const Home = () => {
     const ctx = canvas.getContext('2d');
     let animationFrameId;
 
+    // ---- Event listeners (mutate refs, no setState) ----
+    const handleMouseMove = (e) => {
+      mousePosRef.current = { x: e.clientX, y: e.clientY };
+    };
+    const handleMouseLeave = () => {
+      mousePosRef.current = { x: -1000, y: -1000 };
+    };
+    const handleScroll = () => {
+      scrollYRef.current = window.scrollY;
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('scroll', handleScroll);
+    document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('mouseout', (e) => {
+      if (e.relatedTarget === null) handleMouseLeave();
+    });
+
+    // ---- Canvas resize ----
     const resizeCanvas = () => {
-      const rect = heroRef.current ? heroRef.current.getBoundingClientRect() : { width: window.innerWidth, height: 600 };
-      canvas.width = rect.width * (window.devicePixelRatio || 1);
-      canvas.height = rect.height * (window.devicePixelRatio || 1);
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      canvas.width = window.innerWidth * (window.devicePixelRatio || 1);
+      canvas.height = window.innerHeight * (window.devicePixelRatio || 1);
       ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
     };
-
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Dynamic structures drawing progress
-    let drawProgress = 0;
-    
-    // Draw loop
+    let time = 0;
+
     const draw = () => {
-      const w = canvas.width / (window.devicePixelRatio || 1);
-      const h = canvas.height / (window.devicePixelRatio || 1);
-      
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Read latest values from refs — no re-render needed
+      const scrollY = scrollYRef.current;
+      const mouseX = mousePosRef.current.x;
+      const mouseY = mousePosRef.current.y;
+
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Draw Blueprint grid paper details
+      time += 0.025;
+
+      // 1. Blueprint Grid Paper
       const gridSpacing = 60;
+      const offsetX = 0;
+      const offsetY = -(scrollY % gridSpacing);
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.055)';
       ctx.lineWidth = 1;
-      
-      // Grid lines (increased visibility)
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
       ctx.beginPath();
-      for (let x = 0; x < w; x += gridSpacing) {
+      for (let x = offsetX; x < w; x += gridSpacing) {
         ctx.moveTo(x, 0);
         ctx.lineTo(x, h);
       }
-      for (let y = 0; y < h; y += gridSpacing) {
+      for (let y = offsetY; y < h; y += gridSpacing) {
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
       }
       ctx.stroke();
 
-      // Grid intersection dots
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-      for (let x = 0; x < w; x += gridSpacing) {
-        for (let y = 0; y < h; y += gridSpacing) {
+      // Intersections dots
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      for (let x = offsetX; x < w; x += gridSpacing) {
+        for (let y = offsetY; y < h; y += gridSpacing) {
           ctx.beginPath();
-          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.arc(x, y, 1.2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 1b. Draw Top-Left Engineering Compass dial
-      const compassTime = Date.now() * 0.0003;
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(60, 60, 22, 0, Math.PI * 2);
-      ctx.stroke();
-      
-      // compass needle pointing north (with slow dynamic variation)
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)';
-      ctx.beginPath();
-      ctx.moveTo(60, 60);
-      ctx.lineTo(60 + Math.cos(compassTime) * 16, 60 + Math.sin(compassTime) * 16);
-      ctx.stroke();
-      
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
-      ctx.font = '9px monospace';
-      ctx.fillText('N', 58, 32);
-      ctx.fillText('SCALE 1:200', 30, 96);
+      // 2. Dynamic blueprint drawing elements positioned at various scroll offsets (Desktop Only)
+      if (w > 768) {
+        ctx.lineWidth = 1.5;
 
-      // Increment progress for drawing blueprints
-      drawProgress += 0.0015;
-      if (drawProgress > 1.2) drawProgress = -0.2; // loop with delay
+        const isVisible = (worldY, buffer = 250) => {
+          const screenY = worldY - scrollY;
+          return screenY > -buffer && screenY < h + buffer;
+        };
 
-      const activeProgress = Math.max(0, Math.min(1, drawProgress));
+        const cycle = (Math.sin(time * 0.5) + 1) / 2;
 
-      // 2. Draw animated structural steel frame (truss) on the left side
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)'; // Gold tint (higher visibility)
-      ctx.lineWidth = 1.5;
-      
-      const baseX1 = 80;
-      const baseX2 = 380;
-      const baseY = h - 40;
-      const topY = h - 260;
-
-      // Draw columns and beam
-      ctx.beginPath();
-      // Left Column
-      ctx.moveTo(baseX1, baseY);
-      ctx.lineTo(baseX1, baseY - (baseY - topY) * activeProgress);
-      // Right Column
-      ctx.moveTo(baseX2, baseY);
-      ctx.lineTo(baseX2, baseY - (baseY - topY) * activeProgress);
-      ctx.stroke();
-
-      if (activeProgress > 0.5) {
-        const topProgress = (activeProgress - 0.5) * 2;
-        ctx.beginPath();
-        // Top Main Beam
-        ctx.moveTo(baseX1, topY);
-        ctx.lineTo(baseX1 + (baseX2 - baseX1) * topProgress, topY);
-        // Middle Beam
-        ctx.moveTo(baseX1, topY + 80);
-        ctx.lineTo(baseX1 + (baseX2 - baseX1) * topProgress, topY + 80);
-        ctx.stroke();
-
-        // Truss diagonal braces
-        if (topProgress > 0.5) {
-          const diagProgress = (topProgress - 0.5) * 2;
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'; // High visibility dark slate
+        // Compass (Top left - Hero area)
+        if (isVisible(160)) {
+          const cx = 80;
+          const cy = 160 - scrollY;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
           ctx.beginPath();
-          // Diagonal 1
-          ctx.moveTo(baseX1, topY + 80);
-          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 0.3 * diagProgress, topY);
-          // Diagonal 2
-          ctx.moveTo(baseX1 + (baseX2 - baseX1) * 0.3, topY);
-          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 0.6 * diagProgress, topY + 80);
-          // Diagonal 3
-          ctx.moveTo(baseX1 + (baseX2 - baseX1) * 0.6, topY + 80);
-          ctx.lineTo(baseX1 + (baseX2 - baseX1) * 1.0 * diagProgress, topY);
+          ctx.arc(cx, cy, 30, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Dimension indicators (text labels)
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-          ctx.font = '10px monospace';
-          ctx.fillText(`SPAN = ${(30 * diagProgress).toFixed(1)}m`, (baseX1 + baseX2) / 2 - 30, topY - 10);
-          ctx.fillText(`H = ${(12 * activeProgress).toFixed(1)}m`, baseX1 - 45, (baseY + topY) / 2);
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.75)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          const compassAngle = time * 0.15;
+          ctx.lineTo(cx + Math.cos(compassAngle) * 25, cy + Math.sin(compassAngle) * 25);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+          ctx.font = '7px monospace';
+          ctx.fillText("N", cx - 3, cy - 35);
+          ctx.fillText("SCALE 1:200", cx - 22, cy + 40);
         }
-      }
 
-      // 3. Draw a slowly panning crane structure on the right side
-      const craneX = w - 200;
-      const craneY = h - 40;
-      const craneHeight = 280;
-      const time = Date.now() * 0.0002;
-      const rotateAngle = Math.sin(time) * 0.12 - 0.06; // slowly sweeps
-
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)'; // Higher visibility mast
-      ctx.lineWidth = 1.5;
-
-      // Crane Tower Mast
-      ctx.beginPath();
-      ctx.moveTo(craneX - 10, craneY);
-      ctx.lineTo(craneX - 10, craneY - craneHeight);
-      ctx.moveTo(craneX + 10, craneY);
-      ctx.lineTo(craneX + 10, craneY - craneHeight);
-      
-      // Mast Cross-braces
-      for (let yOffset = 0; yOffset < craneHeight; yOffset += 40) {
-        ctx.moveTo(craneX - 10, craneY - yOffset);
-        ctx.lineTo(craneX + 10, craneY - yOffset - 40);
-        ctx.moveTo(craneX + 10, craneY - yOffset);
-        ctx.lineTo(craneX - 10, craneY - yOffset - 40);
-      }
-      ctx.stroke();
-
-      // Crane Jib (Boom) rotating
-      ctx.save();
-      ctx.translate(craneX, craneY - craneHeight);
-      ctx.rotate(rotateAngle);
-
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.65)'; // Higher visibility Gold boom
-      ctx.beginPath();
-      // Main boom (left side counterweight jib)
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-70, 0);
-      ctx.lineTo(-70, -12);
-      ctx.closePath();
-      // Main boom (right side hoisting jib)
-      ctx.moveTo(0, 0);
-      ctx.lineTo(200, 0);
-      ctx.lineTo(0, -20); // Cabin tower peak
-      ctx.lineTo(-70, 0);
-      ctx.stroke();
-
-      // Tie ropes from peak to jib ends
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.3)'; // Higher visibility ropes
-      ctx.beginPath();
-      ctx.moveTo(0, -20);
-      ctx.lineTo(170, 0);
-      ctx.moveTo(0, -20);
-      ctx.lineTo(-60, 0);
-      ctx.stroke();
-
-      // Trolley & Hook Cable
-      const trolleyX = 120 + Math.sin(time * 2) * 20; // trolley shifts
-      ctx.beginPath();
-      ctx.rect(trolleyX - 4, -2, 8, 4);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-      ctx.fill();
-      
-      ctx.beginPath();
-      ctx.moveTo(trolleyX, 0);
-      ctx.lineTo(trolleyX, 100 + Math.cos(time) * 10); // cable lifts up/down
-      ctx.stroke();
-
-      // Dimension indicator label on crane boom
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-      ctx.font = '9px monospace';
-      ctx.fillText(`R_MAX = 45m`, 70, -10);
-      ctx.fillText(`θ = ${(rotateAngle * (180 / Math.PI)).toFixed(1)}°`, -45, -15);
-
-      ctx.restore();
-
-      // 3b. Draw Top-Right Skyscraper Frame Skeleton
-      const skysX = w - 400;
-      const skysYBase = 260;
-      const skysHeight = 220;
-      
-      // Draw foundation baseline
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(skysX - 20, skysYBase);
-      ctx.lineTo(skysX + 170, skysYBase);
-      ctx.stroke();
-
-      // Vertical Columns
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      const cols = [skysX, skysX + 50, skysX + 100, skysX + 150];
-      cols.forEach(col => {
-        ctx.moveTo(col, skysYBase);
-        ctx.lineTo(col, skysYBase - skysHeight * activeProgress);
-      });
-      ctx.stroke();
-
-      // Floors drawing sequentially
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)'; // Amber/Gold floors (high visibility)
-      const numFloors = 5;
-      const floorSpacing = skysHeight / numFloors;
-      ctx.beginPath();
-      for (let f = 1; f <= numFloors; f++) {
-        const floorY = skysYBase - f * floorSpacing;
-        const floorTrigger = f / numFloors;
-        if (activeProgress >= floorTrigger) {
-          // Draw horizontal concrete floors
-          ctx.moveTo(skysX, floorY);
-          ctx.lineTo(skysX + 150, floorY);
+        // 2b. Left Skyscraper under construction (Hero left backdrop watermark)
+        if (isVisible(360, 350)) {
+          const cx = 160;
+          const cy = 450 - scrollY;
+          const buildHeight = 240;
+          const buildWidth = 140;
           
-          // Draw diagonal wind bracings
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
-          if (f % 2 === 1) {
-            ctx.moveTo(skysX, floorY + floorSpacing);
-            ctx.lineTo(skysX + 50, floorY);
-            ctx.moveTo(skysX + 100, floorY + floorSpacing);
-            ctx.lineTo(skysX + 150, floorY);
-          } else {
-            ctx.moveTo(skysX + 50, floorY + floorSpacing);
-            ctx.lineTo(skysX, floorY);
-            ctx.moveTo(skysX + 150, floorY + floorSpacing);
-            ctx.lineTo(skysX + 100, floorY);
+          // Construction progress loop (slowing down slightly to allow visual digestion)
+          const progress = (Math.sin(time * 0.35) + 1) / 2;
+          const currentHeight = buildHeight * progress;
+
+          // Foundation concrete pad
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+          ctx.fillRect(cx - buildWidth/2 - 15, cy, buildWidth + 30, 6);
+
+          // 4 Vertical Steel Columns (Rising dynamically)
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          [cx - 70, cx - 20, cx + 20, cx + 70].forEach(x => {
+            ctx.moveTo(x, cy);
+            ctx.lineTo(x, cy - currentHeight);
+          });
+          ctx.stroke();
+
+          // Horizontal concrete floor slabs & bracing (Drawn dynamically as building grows)
+          const numFloors = 5;
+          const floorSpacing = buildHeight / numFloors;
+
+          for (let f = 1; f <= numFloors; f++) {
+            const floorY = cy - f * floorSpacing;
+            // Draw floor only if construction height has reached/passed it
+            if (currentHeight >= f * floorSpacing) {
+              // Thick concrete floor slab
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(cx - 70, floorY);
+              ctx.lineTo(cx + 70, floorY);
+              ctx.stroke();
+
+              // Diagonal cross bracing (Truss cells)
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              // Left cell bracing
+              ctx.moveTo(cx - 70, floorY + floorSpacing);
+              ctx.lineTo(cx - 20, floorY);
+              ctx.moveTo(cx - 20, floorY + floorSpacing);
+              ctx.lineTo(cx - 70, floorY);
+              // Right cell bracing
+              ctx.moveTo(cx + 20, floorY + floorSpacing);
+              ctx.lineTo(cx + 70, floorY);
+              ctx.moveTo(cx + 70, floorY + floorSpacing);
+              ctx.lineTo(cx + 20, floorY);
+              ctx.stroke();
+
+              // Glass window cladding subdivisions (Fitted once floor framing completes)
+              if (progress > (f / numFloors) + 0.08) {
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)'; // Amber/Gold windows
+                ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                // Vertical window divisions in central bay
+                for (let wx = cx - 14; wx <= cx + 14; wx += 7) {
+                  ctx.moveTo(wx, floorY + floorSpacing);
+                  ctx.lineTo(wx, floorY);
+                }
+                ctx.stroke();
+              }
+            }
           }
+
+          // Active climbing construction derrick crane (Sits on active building edge!)
+          const craneX = cx + 15;
+          const craneY = cy - currentHeight;
+
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          // rigging mast
+          ctx.moveTo(craneX, craneY);
+          ctx.lineTo(craneX, craneY - 24);
+          ctx.stroke();
+
+          // rotating jib boom
+          const bAngle = Math.sin(time * 0.8) * 0.4 - 0.2;
+          ctx.save();
+          ctx.translate(craneX, craneY - 24);
+          ctx.rotate(bAngle);
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.8)';
+          ctx.beginPath();
+          ctx.moveTo(-12, 0);
+          ctx.lineTo(35, 0);
+          ctx.moveTo(25, 0);
+          ctx.lineTo(25, 12); // load cable
+          ctx.stroke();
+
+          // Steel I-beam load
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(17, 12);
+          ctx.lineTo(33, 12);
+          ctx.stroke();
+          ctx.restore();
+
+          // Blueprint dimension tags & live labels
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+          ctx.font = '8px monospace';
+          ctx.fillText(`EL: +${(75 * progress).toFixed(1)}m`, cx + 80, cy - currentHeight);
+          ctx.fillText(`STAGE: ${progress < 0.25 ? 'FOUNDATION' : progress < 0.75 ? 'FRAMING' : progress < 0.95 ? 'CLADDING' : 'COMPLETED'}`, cx - 70, cy + 18);
+        }
+
+        // Tower Crane (Right side - Hero area, single focus crane)
+        // Set at Y = 500 to sit cleanly in the bottom-right corner of the first fold on load
+        if (isVisible(500, 300)) {
+          const cx = w - 160;
+          const cy = 500 - scrollY;
+
+          // Mast Columns (Left and Right pillars)
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(cx - 10, cy + 150);
+          ctx.lineTo(cx - 10, cy - 80);
+          ctx.moveTo(cx + 10, cy + 150);
+          ctx.lineTo(cx + 10, cy - 80);
+          ctx.moveTo(cx - 20, cy + 150);
+          ctx.lineTo(cx + 20, cy + 150); // foundation plate
+          ctx.stroke();
+
+          // Criss-cross lattice mast bracing
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath();
+          for (let y = cy - 80; y < cy + 150; y += 30) {
+            ctx.moveTo(cx - 10, y);
+            ctx.lineTo(cx + 10, y + 30);
+            ctx.moveTo(cx + 10, y);
+            ctx.lineTo(cx - 10, y + 30);
+          }
+          ctx.stroke();
+
+          const jibAngle = Math.sin(time * 0.15) * 0.4;
+          ctx.save();
+          ctx.translate(cx, cy - 80);
+          ctx.rotate(jibAngle);
+
+          // Tower crane Jib (Gold lattice boom)
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.75)';
+          ctx.beginPath();
+          // Counterweight jib (left)
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-50, 0);
+          ctx.lineTo(-50, -8);
+          ctx.closePath();
+          // Working jib (right)
+          ctx.moveTo(0, 0);
+          ctx.lineTo(160, 0);
+          ctx.lineTo(0, -16); // peak
+          ctx.lineTo(-50, 0);
+          ctx.stroke();
+
+          // Peak guidewire rigging
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.3)';
+          ctx.beginPath();
+          ctx.moveTo(0, -16);
+          ctx.lineTo(130, 0);
+          ctx.moveTo(0, -16);
+          ctx.lineTo(-45, 0);
+          ctx.stroke();
+
+          // Panning Trolley
+          const trolleyX = 30 + cycle * 100;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+          ctx.beginPath();
+          ctx.rect(trolleyX - 4, -2, 8, 4);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+          ctx.fill();
+
+          // Hoisting Cable
+          ctx.beginPath();
+          ctx.moveTo(trolleyX, 2);
+          ctx.lineTo(trolleyX, 35 + Math.sin(time) * 15);
+          ctx.stroke();
+
+          // Curved Crane Hook
+          const hookY = 35 + Math.sin(time) * 15;
+          ctx.beginPath();
+          ctx.arc(trolleyX, hookY + 3, 2.5, 0, Math.PI * 1.3);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // Rotating Gears (Left side - Expertise Area)
+        if (isVisible(1050)) {
+          const gx = 120;
+          const gy = 1050 - scrollY;
+
+          ctx.save();
+          ctx.translate(gx, gy);
+          ctx.rotate(time * 0.3);
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            ctx.moveTo(Math.cos(a) * 24, Math.sin(a) * 24);
+            ctx.lineTo(Math.cos(a) * 30, Math.sin(a) * 30);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath();
+          ctx.rect(gx - 80, gy - 8, 50, 16);
+          ctx.moveTo(gx - 30, gy);
+          ctx.lineTo(gx - 30 + 40 * cycle, gy);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+          ctx.font = '7px monospace';
+          ctx.fillText("GEAR HUB L1", gx - 75, gy + 22);
+        }
+
+        // Truss Beam Structure (Right side - Process Area)
+        if (isVisible(1650)) {
+          const tx = w - 160;
+          const ty = 1650 - scrollY;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.beginPath();
+          ctx.rect(tx - 60, ty - 15, 120, 30);
+          for (let x = tx - 60; x < tx + 60; x += 30) {
+            ctx.moveTo(x, ty - 15);
+            ctx.lineTo(x + 30, ty + 15);
+            ctx.moveTo(x + 30, ty - 15);
+            ctx.lineTo(x, ty + 15);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+          ctx.font = '7px monospace';
+          ctx.fillText("SPAN = 30.0m", tx - 30, ty - 22);
         }
       }
-      ctx.stroke();
 
-      // Rooftop drafting details (Tiny roof crane & measurements)
-      if (activeProgress > 0.9) {
-        const roofCraneX = skysX + 100;
-        const roofCraneY = skysYBase - skysHeight;
-
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
-        ctx.beginPath();
-        // tiny mast
-        ctx.moveTo(roofCraneX, roofCraneY);
-        ctx.lineTo(roofCraneX, roofCraneY - 25);
-        // tiny jib
-        ctx.moveTo(roofCraneX - 15, roofCraneY - 25);
-        ctx.lineTo(roofCraneX + 35, roofCraneY - 25);
-        // tiny hook line
-        ctx.moveTo(roofCraneX + 25, roofCraneY - 25);
-        ctx.lineTo(roofCraneX + 25, roofCraneY - 5);
-        ctx.stroke();
-      }
-
-      // Skyscraper labels and dimension ticks
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-      ctx.font = '9px monospace';
-      ctx.fillText(`EL. +${(60 * activeProgress).toFixed(1)}m`, skysX + 160, skysYBase - skysHeight * activeProgress + 4);
-      ctx.fillText(`TYP. BAY = 5.0m`, skysX + 10, skysYBase + 12);
-      ctx.fillText(`SYS: STEEL FRAMING`, skysX + 10, skysYBase + 22);
-
-      // 4. Interactive Drafting scope reticle
-      if (mousePos.x > 0 && mousePos.y > 0 && mousePos.x < w && mousePos.y < h) {
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.6)';
+      // 3. Global cursor coordinate crosshair reticle
+      if (mouseX > 0 && mouseY > 0 && mouseX < w && mouseY < h) {
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.3)';
         ctx.lineWidth = 1;
 
-        // Dotted grid extension lines
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(mousePos.x, 0);
-        ctx.lineTo(mousePos.x, h);
-        ctx.moveTo(0, mousePos.y);
-        ctx.lineTo(w, mousePos.y);
+        ctx.moveTo(mouseX, 0);
+        ctx.lineTo(mouseX, h);
+        ctx.moveTo(0, mouseY);
+        ctx.lineTo(w, mouseY);
         ctx.stroke();
-        ctx.setLineDash([]); // Reset
+        ctx.setLineDash([]);
 
-        // Concentric Drafting Circles
         ctx.beginPath();
-        ctx.arc(mousePos.x, mousePos.y, 16, 0, Math.PI * 2);
-        ctx.stroke();
-        
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
-        ctx.beginPath();
-        ctx.arc(mousePos.x, mousePos.y, 32, 0, Math.PI * 2);
+        ctx.arc(mouseX, mouseY, 12, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Crosshairs ticks
-        ctx.beginPath();
-        ctx.moveTo(mousePos.x - 40, mousePos.y);
-        ctx.lineTo(mousePos.x - 6, mousePos.y);
-        ctx.moveTo(mousePos.x + 6, mousePos.y);
-        ctx.lineTo(mousePos.x + 40, mousePos.y);
-        ctx.moveTo(mousePos.x, mousePos.y - 40);
-        ctx.lineTo(mousePos.x, mousePos.y - 6);
-        ctx.moveTo(mousePos.x, mousePos.y + 6);
-        ctx.lineTo(mousePos.x, mousePos.y + 40);
-        ctx.stroke();
-
-        // Label details next to cursor
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.95)';
-        ctx.font = '10px monospace';
-        ctx.fillText(`X:${mousePos.x.toFixed(0)} Y:${mousePos.y.toFixed(0)}`, mousePos.x + 12, mousePos.y - 12);
-        ctx.fillText(`GRID: BC-${Math.floor(mousePos.x/gridSpacing)}-${Math.floor(mousePos.y/gridSpacing)}`, mousePos.x + 12, mousePos.y + 20);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.85)';
+        ctx.font = '8px monospace';
+        ctx.fillText(`X:${mouseX.toFixed(0)} Y:${(mouseY + scrollY).toFixed(0)}`, mouseX + 8, mouseY - 8);
       }
 
       animationFrameId = requestAnimationFrame(draw);
@@ -421,21 +487,28 @@ const Home = () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resizeCanvas);
     };
-  }, [mousePos]);
+  }, []);
 
-  const handleMouseMove = (e) => {
-    if (!heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    });
-  };
+  return (
+    <canvas 
+      ref={canvasRef} 
+      style={{ 
+        position: 'fixed', 
+        top: 0, 
+        left: 0, 
+        width: '100vw', 
+        height: '100vh', 
+        pointerEvents: 'none', 
+        zIndex: 99 
+      }} 
+    />
+  );
+};
 
-  const handleMouseLeave = () => {
-    setMousePos({ x: -1000, y: -1000 });
-  };
-
+// ----------------------------------------------------
+// Home Page Component
+// ----------------------------------------------------
+const Home = () => {
   return (
     <PageWrapper>
       <title>BuildCorp | Premier Commercial Construction & Land Development</title>
@@ -475,34 +548,17 @@ const Home = () => {
         })}
       </script>
 
-      {/* Hero Section with Interactive CAD Canvas Background */}
+      {/* Hero Section with Transparent Background */}
       <section 
         className="hero" 
-        ref={heroRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
         style={{
-          background: 'linear-gradient(135deg, rgba(240, 249, 255, 0.45) 0%, rgba(241, 245, 249, 0.75) 100%)',
+          background: 'linear-gradient(135deg, rgba(240, 249, 255, 0.2) 0%, rgba(241, 245, 249, 0.4) 100%)',
           padding: '160px 0 100px',
           textAlign: 'center',
           position: 'relative',
           overflow: 'hidden'
         }}
       >
-        {/* Dynamic HTML5 Canvas background */}
-        <canvas 
-          ref={canvasRef} 
-          style={{ 
-            position: 'absolute', 
-            top: 0, 
-            left: 0, 
-            width: '100%', 
-            height: '100%', 
-            pointerEvents: 'none', 
-            zIndex: 1 
-          }} 
-        />
-
         <div className="glow-backdrop" style={{ top: '-10%', left: '20%' }}></div>
         <div className="glow-backdrop" style={{ bottom: '-10%', right: '20%' }}></div>
 
@@ -661,12 +717,35 @@ const Home = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="timeline-card"
+                style={{ padding: '2rem 1.75rem', position: 'relative', overflow: 'hidden' }}
               >
-                <div style={{ color: 'var(--primary-accent)', fontFamily: 'var(--font-heading)', fontWeight: '800', fontSize: '2.5rem', opacity: 0.2, position: 'absolute', top: '-10px', left: '0' }}>
+                <div style={{ 
+                  color: 'var(--primary-accent)', 
+                  fontFamily: 'var(--font-heading)', 
+                  fontWeight: '900', 
+                  fontSize: '4.5rem', 
+                  opacity: 0.08, 
+                  position: 'absolute', 
+                  top: '-15px', 
+                  right: '10px',
+                  pointerEvents: 'none'
+                }}>
                   {step.num}
                 </div>
-                <h3 className="mb-2" style={{ fontSize: '1.2rem', marginTop: '20px' }}>{step.title}</h3>
-                <p className="text-light" style={{ fontSize: '0.9rem' }}>{step.desc}</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
+                  <span style={{ 
+                    background: 'rgba(217, 119, 6, 0.1)', 
+                    color: 'var(--primary-accent)', 
+                    fontWeight: '700', 
+                    fontSize: '0.8rem', 
+                    padding: '3px 9px', 
+                    borderRadius: '20px' 
+                  }}>
+                    Step {step.num}
+                  </span>
+                </div>
+                <h3 className="mb-2" style={{ fontSize: '1.2rem', fontWeight: '700' }}>{step.title}</h3>
+                <p className="text-light" style={{ fontSize: '0.9rem', lineHeight: '1.5', margin: 0 }}>{step.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -825,10 +904,15 @@ const About = () => {
       <title>About Us | BuildCorp Construction</title>
       <meta name="description" content="Learn about BuildCorp's legacy of excellence, our history, our safety records, and the core values that drive our commercial general contracting works." />
 
+      <BlueprintBanner 
+        title="About BuildCorp" 
+        subtitle="Learn about BuildCorp's legacy of excellence, our safety records, and the core values that drive our commercial general contracting works." 
+        drawType="about" 
+      />
+
       {/* Intro */}
-      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingBottom: 0 }}>
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px', paddingBottom: 0 }}>
         <div className="container">
-          <h1 className="mb-6 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>About BuildCorp</h1>
           <div className="grid grid-2" style={{ alignItems: 'center', gap: '4rem' }}>
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -965,12 +1049,14 @@ const Services = () => {
       <title>Our Services | BuildCorp Construction</title>
       <meta name="description" content="Explore BuildCorp's construction services, including commercial general contracting, design-build, civil site preparation, seismic retrofits, and LEED green infrastructure." />
 
-      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+      <BlueprintBanner 
+        title="Expert Services" 
+        subtitle="From groundbreaking to final inspections, BuildCorp coordinates all core services to deliver fully certified commercial and civil developments." 
+        drawType="services" 
+      />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
         <div className="container">
-          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Expert Services</h1>
-          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3.5rem' }}>
-            From groundbreaking to final inspections, BuildCorp coordinates all core services to deliver fully certified commercial and civil developments.
-          </p>
 
           <div className="grid grid-3">
             {[
@@ -1144,12 +1230,14 @@ const Projects = () => {
       <title>Featured Projects | BuildCorp Construction</title>
       <meta name="description" content="Explore BuildCorp's commercial building, project management, and land development case studies with detailed technical structural specifications tables." />
 
-      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+      <BlueprintBanner 
+        title="Featured Case Studies" 
+        subtitle="An in-depth look at our structural challenges, solutions, and completed results." 
+        drawType="projects" 
+      />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
         <div className="container">
-          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Featured Case Studies</h1>
-          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 2.5rem' }}>
-            An in-depth look at our structural challenges, solutions, and completed results.
-          </p>
 
           {/* Filter Tab bar */}
           <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '3.5rem' }}>
@@ -1248,12 +1336,14 @@ const Contact = () => {
       <title>Contact Us | BuildCorp Construction</title>
       <meta name="description" content="Get in touch with BuildCorp Construction. Contact our offices in Construct City for bids, consultations, subcontractor pre-qualification, and career listings." />
 
-      <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+      <BlueprintBanner 
+        title="Partner With Us" 
+        subtitle="Ready to break ground? Send us a message or contact our administration desk to request a project estimate." 
+        drawType="contact" 
+      />
+
+      <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
         <div className="container">
-          <h1 className="mb-2 text-center text-gradient-gold" style={{ fontSize: '3rem' }}>Partner With Us</h1>
-          <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3.5rem' }}>
-            Ready to break ground? Send us a message or contact our administration desk to request a project estimate.
-          </p>
 
           <div className="grid grid-2" style={{ gap: '4rem' }}>
             {/* Contact Details */}
@@ -1385,12 +1475,14 @@ const FAQ = () => (
     <title>Frequently Asked Questions | BuildCorp Construction</title>
     <meta name="description" content="Find answers to common questions about BuildCorp's commercial contracting, land development, and project management processes." />
     
-    <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)' }}>
+    <BlueprintBanner 
+      title="Frequently Asked Questions" 
+      subtitle="Have questions about pricing, safety audits, or design integrations? Find our detailed explanations below." 
+      drawType="generic" 
+    />
+
+    <section className="section-padding" style={{ backgroundColor: 'var(--bg-light-50)', paddingTop: '60px' }}>
       <div className="container" style={{ maxWidth: '850px' }}>
-        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Frequently Asked Questions</h1>
-        <p className="text-center text-light mb-6" style={{ maxWidth: '650px', margin: '0 auto 3rem' }}>
-          Have questions about pricing, safety audits, or design integrations? Find our detailed explanations below.
-        </p>
 
         <div style={{ marginTop: '2.5rem' }}>
           {[
@@ -1425,9 +1517,14 @@ const Privacy = () => (
   <PageWrapper>
     <title>Privacy Policy | BuildCorp Construction</title>
     <meta name="description" content="Read BuildCorp's privacy policy to understand how we protect and manage your personal details and contact submissions." />
-    <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+    <BlueprintBanner 
+      title="Privacy Policy" 
+      subtitle="Read BuildCorp's privacy policy to understand how we protect and manage your personal details and contact submissions." 
+      drawType="generic" 
+    />
+
+    <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
       <div className="container" style={{ maxWidth: '850px' }}>
-        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Privacy Policy</h1>
         <div className="glass-panel" style={{ marginTop: '2rem' }}>
           <h3 className="mb-2">Data Protection Protocols</h3>
           <p className="text-light mb-4">We protect user submissions with server-level SSL encryptions. BuildCorp Construction never sells, rents, or leases contact details to third-party marketing brokers or advertisement databases.</p>
@@ -1446,9 +1543,14 @@ const Terms = () => (
   <PageWrapper>
     <title>Terms & Conditions | BuildCorp Construction</title>
     <meta name="description" content="View the terms and conditions for utilizing BuildCorp's construction and development website." />
-    <section className="section-padding" style={{ backgroundColor: '#ffffff' }}>
+    <BlueprintBanner 
+      title="Terms & Conditions" 
+      subtitle="View the terms and conditions for utilizing BuildCorp's construction and development website." 
+      drawType="generic" 
+    />
+
+    <section className="section-padding" style={{ backgroundColor: '#ffffff', paddingTop: '60px' }}>
       <div className="container" style={{ maxWidth: '850px' }}>
-        <h1 className="text-center text-gradient-gold mb-6" style={{ fontSize: '3rem' }}>Terms & Conditions</h1>
         <div className="glass-panel" style={{ marginTop: '2rem' }}>
           <h3 className="mb-2">Acceptance of Terms</h3>
           <p className="text-light mb-4">By reviewing this website, you confirm your acceptance of all terms of service and agree to coordinate communications with BuildCorp administrators fairly.</p>
@@ -1583,10 +1685,39 @@ const Footer = () => (
 function AppContent() {
   const location = useLocation();
 
+  useEffect(() => {
+    // Initialize Lenis smooth scroll
+    const lenis = new Lenis({
+      duration: 1.4,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential ease-out
+      orientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 2.0,
+      infinite: false,
+    });
+
+    // Wire Lenis scroll position into GSAP ScrollTrigger
+    lenis.on('scroll', ScrollTrigger.update);
+
+    // Tick Lenis inside GSAP's RAF loop for perfect sync
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // Destroy on unmount
+    return () => {
+      lenis.destroy();
+      gsap.ticker.remove((time) => lenis.raf(time * 1000));
+    };
+  }, []);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative' }}>
+      <GlobalBlueprintCanvas />
       <Navbar />
-      <main style={{ flex: 1, position: 'relative' }}>
+      <main style={{ flex: 1, position: 'relative', zIndex: 1 }}>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<Home />} />

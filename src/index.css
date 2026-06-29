@@ -2,9 +2,9 @@
 
 :root {
   /* Brand Theme: Premium Modern Corporate Light */
-  --bg-light-50: #f8fafc; /* Primary background */
-  --bg-light-100: #f1f5f9; /* Secondary light gray */
-  --bg-card: rgba(255, 255, 255, 0.9); /* Solid translucent card */
+  --bg-light-50: #f0f7ff; /* Alice Blue blueprint paper wash */
+  --bg-light-100: #e2effe; /* Deeper blueprint wash for alternate sections */
+  --bg-card: rgba(255, 255, 255, 0.92); /* Solid translucent card */
   --primary-accent: #d97706; /* Amber Gold (optimized for light mode contrast) */
   --secondary-accent: #b45309; /* Rich Amber-Brown */
   --text-primary: #0f172a; /* Deep Slate (extremely clear) */
@@ -399,23 +399,23 @@ label {
   color: var(--text-secondary);
 }
 
-/* Timeline elements (Clean corporate line) */
+/* Timeline elements (Clean corporate card grid) */
 .timeline-card {
   position: relative;
-  padding-left: 2.5rem;
-  border-left: 2px solid #e2e8f0;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-top: 3px solid var(--primary-accent);
+  border-radius: 12px;
+  transition: var(--transition-default);
+  box-shadow: var(--shadow-premium);
 }
 
-.timeline-card::before {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--primary-accent);
-  box-shadow: 0 0 10px rgba(217, 119, 6, 0.4);
+.timeline-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--border-glass-glow);
+  box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 0 20px rgba(217, 119, 6, 0.05);
 }
 
 /* Accordion details */
@@ -450,3 +450,22 @@ details p {
   color: var(--text-secondary);
   font-size: 0.95rem;
 }
+
+/* Enable global blueprint visibility through sections */
+.section-padding {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* For alternate colored sections, use a light grey transparent wash */
+.section-padding[style*="var(--bg-light-50)"], 
+.section-padding[style*="bg-light-50"] {
+  background-color: rgba(248, 250, 252, 0.72) !important;
+}
+
+/* Ensure global blueprint canvas stays strictly in the background */
+main {
+  background: transparent !important;
+}
+
